@@ -11,7 +11,7 @@ import { findRoot, globalRoot } from '../lib/site.mjs';
 import { syncSessions } from '../lib/sessions.mjs';
 import { terminalArgs } from '../lib/terminal.mjs';
 import { startServer } from '../serve.mjs';
-import { makeBoard } from './fixture.mjs';
+import { makeBoard, makeGlobalBoard } from './fixture.mjs';
 
 const ID = (n) => `${String(n).repeat(8)}-aaaa-4aaa-8aaa-${String(n).repeat(12)}`;
 const tmp = (p) => mkdtempSync(path.join(os.tmpdir(), p));
@@ -47,11 +47,18 @@ test('projects come from the cwd their sessions record; gone, temp and ignored f
   assert.deepEqual(discoverProjects({ home: tmp('nohome-') }), []);
 });
 
-test('board.yaml says a board is global and what it ignores; a repo board has none', () => {
-  const r = tmp('cfg-');
-  assert.deepEqual(boardConfig(r), { global: false, ignore: [] });
+test('board.yaml says the board in ~/.zenboard is global and what it ignores; no other board is global, whatever it says', () => {
+  const h = tmp('cfg-home-');
+  const r = path.join(h, '.zenboard');
+  mkdirSync(r);
+  assert.deepEqual(boardConfig(r, h), { global: false, ignore: [] });
   writeFileSync(path.join(r, 'board.yaml'), 'global: true\nignore: [scratch]\n');
-  assert.deepEqual(boardConfig(r), { global: true, ignore: ['scratch'] });
+  assert.deepEqual(boardConfig(r, h), { global: true, ignore: ['scratch'] });
+  // A cloned repo's .board/ with the same file: still that repo's board
+  const repo = path.join(tmp('cfg-repo-'), '.board');
+  mkdirSync(repo);
+  writeFileSync(path.join(repo, 'board.yaml'), 'global: true\nignore: [scratch]\n');
+  assert.deepEqual(boardConfig(repo, h), { global: false, ignore: [] });
 });
 
 test('findRoot: BOARD_ROOT, then the nearest .board/, then the global board, else it says how to make one', () => {
@@ -77,17 +84,21 @@ test('a card can carry its project; check accepts an absolute one and refuses a 
   assert.throws(() => board.create('Bad', { project: 'relative/path' }), /absolute/);
   writeFileSync(path.join(root, 'cards', 'bad.md'), '---\ntitle: Bad\nstatus: idea\ncreated: 2026-11-01\nproject: here\n---\n');
   assert.deepEqual(board.check('bad.md').map((p) => p.problem), ['project must be an absolute path']);
+  // Open starts in a card's project on the global board only; a repo board's cards open in its repo
   const real = tmp('proj-open-');
-  const args = terminalArgs(root, 'claude', real);
+  const global = makeGlobalBoard();
+  const args = terminalArgs(global, 'claude', real);
   assert.ok(args.includes(real), args.join(' '));
-  assert.ok(terminalArgs(root, 'claude').includes(path.dirname(root)));
+  assert.ok(terminalArgs(global, 'claude').includes(path.dirname(global)));
+  assert.ok(!terminalArgs(root, 'claude', real).includes(real));
+  assert.ok(terminalArgs(root, 'claude', real).includes(path.dirname(root)));
 });
 
 test('the global server syncs every project: their sessions become cards tagged with the project, drawn with its chip', async () => {
   const a = tmp('glob-a-');
   const b = tmp('glob-b-');
   const h = home([{ dir: 'x-a', cwd: a, n: 1, text: 'Add search to the docs' }, { dir: 'x-b', cwd: b, n: 2, text: 'Fix the flaky upload test' }]);
-  const root = makeBoard();
+  const root = makeGlobalBoard();
   const opened = [];
   const s = await startServer({ root, port: 0, projects: () => discoverProjects({ home: h, temp: [] }), openTerminal: (args) => opened.push(args) });
   try {

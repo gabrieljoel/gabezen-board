@@ -122,12 +122,12 @@
       </div>
       {{- end }}
 
-      {{- /* A done plan's named paths that aren't in the repo. Plans often name a path from the theme or a folder they're
+      {{- /* A done plan's named paths that aren't in the repo. Plans often name a path from a folder they're
         about, so many are only written short: for you to judge, never a failure */}}
       {{- with $p.drift }}
       <details class="plan-drift" data-plan-drift>
         <summary>{{ len . }} path{{ if ne (len .) 1 }}s{{ end }} it names that aren't found from the repo root</summary>
-        <p class="muted">Many are written from the theme or the folder the plan is about, so they may still exist.</p>
+        <p class="muted">Many are written from the folder the plan is about, so they may still exist.</p>
         <ul>{{ range . }}<li><code>{{ . }}</code></li>{{ end }}</ul>
       </details>
       {{- end }}

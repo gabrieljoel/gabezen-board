@@ -4,9 +4,14 @@
 {{- $slug := $p.File.ContentBaseName -}}
 {{- $status := $p.Params.status -}}
 {{- $ready := and $p.Params.after (not (now.Before (time.AsTime $p.Params.after))) -}}
-{{- $sessions := $p.Params.sessions | default slice -}}
+{{- /* Only real Claude session ids are drawn: an id goes into a command to copy, and a card file can come from anywhere
+  (lib/cards.mjs openCommand leaves the others out too) */ -}}
+{{- $sessions := slice -}}
+{{- range $p.Params.sessions | default slice -}}
+  {{- if findRE `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$` (string .id) -}}{{- $sessions = $sessions | append . -}}{{- end -}}
+{{- end -}}
 {{- $label := index (where (hugo.Data.labels.labels | append hugo.Data.labels.other) "key" $p.Params.label) 0 -}}
-{{- /* What the search box reads: the title and what it waits on (static/board.js folds case and accents). Labels
+{{- /* What the search box reads: the title, what it waits on and its project's name (static/board.js folds case and accents). Labels
   are left out: the chips filter by label */ -}}
 {{- $project := cond (isset $p.Params "project") (path.Base ($p.Params.project | default "")) "" -}}
 {{- $search := lower (delimit (slice $p.Title ($p.Params.waiting | default "") $project) " ") -}}

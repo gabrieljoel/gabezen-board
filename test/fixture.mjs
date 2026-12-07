@@ -40,13 +40,30 @@ export const workflowFile = (name, { description = `The ${name} workflow`, when 
   `export const meta = {\n  name: '${name}',\n  description: '${description}',\n${when ? `  whenToUse: '${when}',\n` : ''}  phases: [${phases.map((p) => `{ title: '${p}' }`).join(', ')}],\n}\n\n${comment}\n\nconst opts = args ?? {}\n${body}\n`;
 
 /** A temp board with these cards and data files ({ 'one-thing': {...}, ranking: {...} }). Returns its root. */
-export function makeBoard({ cards = [], data = {} } = {}) {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'board-test-'));
+export function makeBoard({ cards = [], data = {} } = {}, root = null) {
+  // A repo's board, in a home folder with no board and no terminal.yaml of its own (makeGlobalBoard passes its root)
+  if (!root) {
+    process.env.HOME = mkdtempSync(path.join(os.tmpdir(), 'zenboard-home-'));
+    root = mkdtempSync(path.join(os.tmpdir(), 'board-test-'));
+  }
   for (const f of SKELETON) cpSync(path.join(BOARD, f), path.join(root, f), { recursive: true });
   cpSync(path.join(BOARD, 'test', 'labels.fixture.yaml'), path.join(root, 'data', 'labels.yaml'));
   mkdirSync(path.join(root, 'cards'), { recursive: true });
   for (const c of cards) writeCard(root, c);
   for (const [name, value] of Object.entries(data)) writeFileSync(path.join(root, 'data', `${name}.yaml`), dump(value));
+  return root;
+}
+
+/**
+ * A temp global board: only ~/.zenboard is ever global (lib/projects.mjs boardConfig), so this makes a new throwaway
+ * home folder, points HOME at it and builds the board there. Returns its root.
+ */
+export function makeGlobalBoard(spec) {
+  process.env.HOME = mkdtempSync(path.join(os.tmpdir(), 'zenboard-home-'));
+  const root = path.join(process.env.HOME, '.zenboard');
+  mkdirSync(root);
+  makeBoard(spec, root);
+  writeFileSync(path.join(root, 'board.yaml'), 'global: true\nignore: []\n');
   return root;
 }
 

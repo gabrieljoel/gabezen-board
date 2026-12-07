@@ -18,7 +18,7 @@ Three rules from the prior art (Amp's Handoff, Matt Pocock's `/handoff`, Anthrop
 
 Before writing the prompt, write down anything decided in this conversation that no file holds yet, in the file that owns it: a plan's "Decisions" section, the repo's or a folder's `CLAUDE.md`, a card on the board for what's unfinished. Say who decided and when ("the user, 2026-12-07"). Then the prompt can point to it, and the decision survives even if the prompt is lost.
 
-If the work has a plan in `plans/`, update it: the finished step's state and the front matter's `status` (`docs/plans.md` "Build steps" and "Status and tracking"), and what each check showed; `zenboard check` must pass. The plan is the durable handoff; the prompt is the way in, and its next steps start from the step `zenboard plans --card <slug>` names.
+If the work has a plan in `plans/`, update it: the finished step's state and the front matter's `status` (the zenboard package's `docs/plans.md`, "Build steps" and "Status and tracking"; `zenboard help` prints where it is), and what each check showed; `zenboard check` must pass. The plan is the durable handoff; the prompt is the way in, and its next steps start from the step `zenboard plans --card <slug>` names.
 
 ## 2. Check the state
 

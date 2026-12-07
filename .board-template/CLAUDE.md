@@ -1,6 +1,6 @@
 # The board
 
-This repo's kanban of open work, kept by Zenboard: one Markdown file per card in `cards/`, served by `zenboard serve` at http://localhost:1317. The columns and allowed moves are in `data/flow.yaml`. How it all works: the zenboard package's `docs/board.md`.
+The kanban of open work, kept by Zenboard (a repo's `.board/`, or `~/.zenboard` for every project): one Markdown file per card in `cards/`, served by `zenboard serve` at http://localhost:1317. The columns and allowed moves are in `data/flow.yaml`. How it all works: the zenboard package's `docs/board.md` (the last line of `zenboard help` prints its folder).
 
 ## What a session does here
 

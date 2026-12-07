@@ -1,5 +1,6 @@
 {
   "name": "gabezen",
+  "description": "Zenboard, a local kanban board for Claude Code sessions, by gabezen.com",
   "owner": { "name": "Gabe", "url": "https://gabezen.com" },
   "plugins": [
     {

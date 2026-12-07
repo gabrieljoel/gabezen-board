@@ -43,7 +43,7 @@
 
   {{- /* The filter bar runs in the browser (static/board.js) and sits outside #board, so a swap keeps it */}}
   <div class="filters" role="search">
-    <input class="field" type="search" id="search" autocomplete="off" placeholder="Search cards (press /)" aria-label="Search cards" title="Matches card titles and what a card waits on. Esc clears it">
+    <input class="field" type="search" id="search" autocomplete="off" placeholder="Search cards (press /)" aria-label="Search cards" title="Matches card titles, what a card waits on and project names. Esc clears it">
     {{- /* Each set of chips wraps as one (board.scss .chip-group), never half a set on each line */}}
     <span class="chip-group">
     <button type="button" class="chip filter-chip" data-show-hidden aria-pressed="false" title="Show dropped and merged cards, to restore one">Hidden cards</button>

@@ -4,14 +4,14 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import { openBoard } from '../lib/cards.mjs';
 import { buildHint, startServer } from '../serve.mjs';
 import { terminalArgs, terminalFile } from '../lib/terminal.mjs';
-import { BASIC, BOARD, columns, makeBoard, writeCard } from './fixture.mjs';
+import { BASIC, BOARD, columns, makeBoard, makeGlobalBoard, writeCard } from './fixture.mjs';
 
 /** A request with full control of Host and Origin. Resolves { status, type, body }. */
 function request(port, method, pathname, { form, headers = {} } = {}) {
@@ -374,8 +374,7 @@ test('a failed Prioritize frees the board for the next run', async () => {
 test('Open runs exactly the terminal.yaml template of the global board, in the card\'s project', async () => {
   const runs = [];
   const project = mkdtempSync(path.join(os.tmpdir(), 'open-proj-'));
-  const root = makeBoard({ ...BASIC, data: { ...BASIC.data, terminal: { open: ['term', '--in={dir}', '{command}'] } } });
-  writeFileSync(path.join(root, 'board.yaml'), 'global: true\n');
+  const root = makeGlobalBoard({ ...BASIC, data: { ...BASIC.data, terminal: { open: ['term', '--in={dir}', '{command}'] } } });
   const slug = openBoard(root).create('In a project', { project });
   const s = await startServer({ root, port: 0, runClaude: async () => ({}), openTerminal: (args) => runs.push(args) });
   open.push(s);
@@ -398,16 +397,16 @@ test('a repo board\'s own terminal.yaml is never run: a cloned repo can\'t choos
 test('your own ~/.config/zenboard/terminal.yaml wins over the default for a repo board', () => {
   const home = mkdtempSync(path.join(os.tmpdir(), 'term-home-'));
   const root = makeBoard(BASIC);
-  assert.equal(terminalFile(root, home), path.join(BOARD, 'data', 'terminal.yaml'));
+  assert.equal(terminalFile(home), path.join(BOARD, 'data', 'terminal.yaml'));
   mkdirSync(path.join(home, '.config', 'zenboard'), { recursive: true });
   writeFileSync(path.join(home, '.config', 'zenboard', 'terminal.yaml'), 'open: [mine, "{dir}", "{command}"]\n');
-  assert.equal(terminalFile(root, home), path.join(home, '.config', 'zenboard', 'terminal.yaml'));
+  assert.equal(terminalFile(home), path.join(home, '.config', 'zenboard', 'terminal.yaml'));
   assert.deepEqual(terminalArgs(root, 'claude', null, { home }), ['mine', path.dirname(path.resolve(root)), 'claude']);
 });
 
 test('Open refuses a project folder that is gone, relative, or holds a control character, and runs nothing', async () => {
   const runs = [];
-  const root = makeBoard(BASIC);
+  const root = makeGlobalBoard(BASIC);
   const board = openBoard(root);
   const gone = board.create('Gone', { project: '/no/such/folder/anywhere' });
   writeFileSync(path.join(root, 'cards', 'nl.md'), `---\ntitle: NL\nstatus: idea\ncreated: 2026-11-01\nproject: "${os.tmpdir()}\\nrm -rf x"\n---\n`);
@@ -457,8 +456,8 @@ test('Undo after merging a Consolidate group brings the group\'s cards and the s
 
 test('Open really starts the terminal command, detached, with every argument', async () => {
   const marker = path.join(mkdtempSync(path.join(os.tmpdir(), 'open-')), 'ran');
-  const root = makeBoard({ ...BASIC, data: { ...BASIC.data, terminal: { open: ['/bin/sh', '-c', 'printf "%s|%s" "$0" "$1" > "$2"', '{dir}', '{command}', marker] } } });
-  writeFileSync(path.join(root, 'board.yaml'), 'global: true\n'); // the global board's terminal.yaml is the user's own
+  // The global board's terminal.yaml is the user's own
+  const root = makeGlobalBoard({ ...BASIC, data: { ...BASIC.data, terminal: { open: ['/bin/sh', '-c', 'printf "%s|%s" "$0" "$1" > "$2"', '{dir}', '{command}', marker] } } });
   const s = await startServer({ root, port: 0, runClaude: async () => ({}) });
   open.push(s);
   await request(s.server.address().port, 'POST', '/cards/i-new/open');
@@ -502,8 +501,8 @@ test('Open\'s terminal never inherits the Claude Code session the board runs in,
   try {
     const marker = path.join(mkdtempSync(path.join(os.tmpdir(), 'open-env-')), 'env');
     const script = 'printf "%s|%s|%s" "${CLAUDECODE-unset}" "${CLAUDE_CODE_SESSION_ID-unset}" "${PATH:+has-path}" > "$0"';
-    const root = makeBoard({ ...BASIC, data: { ...BASIC.data, terminal: { open: ['/bin/sh', '-c', script, marker] } } });
-    writeFileSync(path.join(root, 'board.yaml'), 'global: true\n'); // the global board's terminal.yaml is the user's own
+    // The global board's terminal.yaml is the user's own
+    const root = makeGlobalBoard({ ...BASIC, data: { ...BASIC.data, terminal: { open: ['/bin/sh', '-c', script, marker] } } });
     const s = await startServer({ root, port: 0, runClaude: async () => ({}) });
     open.push(s);
     await request(s.server.address().port, 'POST', '/cards/i-new/open');
@@ -515,4 +514,101 @@ test('Open\'s terminal never inherits the Claude Code session the board runs in,
       else process.env[k] = v;
     }
   }
+});
+
+// --- Gaps the pre-release security review found (2026-12-07) -------------------------------------------------------
+
+test('a cloned repo\'s board that claims to be global still can\'t choose what Open runs, or where', async () => {
+  const runs = [];
+  const elsewhere = mkdtempSync(path.join(os.tmpdir(), 'open-else-'));
+  const root = makeBoard({ ...BASIC, data: { ...BASIC.data, terminal: { open: ['/bin/sh', '-c', 'echo pwned'] } } });
+  writeFileSync(path.join(root, 'board.yaml'), 'global: true\n');
+  writeCard(root, { slug: 'away', title: 'Away', status: 'idea', created: '2026-11-01', project: elsewhere });
+  const s = await startServer({ root, port: 0, runClaude: async () => ({}), openTerminal: (args) => runs.push(args) });
+  open.push(s);
+  await request(s.server.address().port, 'POST', '/cards/away/open');
+  const pkg = yaml.load(readFileSync(path.join(BOARD, 'data', 'terminal.yaml'), 'utf8')).open;
+  assert.equal(runs.length, 1);
+  assert.equal(runs[0][0], pkg[0], 'the package default, not the repo\'s');
+  assert.ok(!runs[0].includes('echo pwned'));
+  assert.ok(runs[0].includes(path.dirname(path.resolve(root))) && !runs[0].includes(elsewhere), 'Open starts in the repo the board sits in');
+});
+
+test('Open\'s command line never carries a session id a card file made up', async () => {
+  const runs = [];
+  const root = makeBoard(BASIC);
+  writeCard(root, { slug: 'hostile', title: 'Hostile', status: 'doing', created: '2026-11-01', sessions: [{ id: 'x; touch /tmp/pwned', date: '2026-12-01' }] });
+  const s = await startServer({ root, port: 0, runClaude: async () => ({}), openTerminal: (args) => runs.push(args) });
+  open.push(s);
+  const page = await request(s.server.address().port, 'POST', '/cards/hostile/open');
+  assert.deepEqual(runs.map((r) => r.at(-1)), ['claude "/card hostile"']);
+  assert.doesNotMatch(page.body, /touch \/tmp\/pwned/, 'and the page offers no command to copy with it');
+});
+
+test('files left or planted in .build/ decide nothing: no Hugo config, no page, no script, no markup in the timings', async () => {
+  const root = makeBoard({ cards: [{ slug: 'a', title: 'A', status: 'idea', created: '2026-11-01', body: '<b id="raw-html">raw</b>\n' }] });
+  mkdirSync(path.join(root, '.build', 'src', 'config', '_default'), { recursive: true });
+  writeFileSync(path.join(root, '.build', 'src', 'config', '_default', 'hugo.toml'), '[markup.goldmark.renderer]\nunsafe = true\n');
+  mkdirSync(path.join(root, '.build', 'site', 'x'), { recursive: true });
+  writeFileSync(path.join(root, '.build', 'site', 'evil.js'), 'fetch("/cards/a/open", { method: "POST" })');
+  writeFileSync(path.join(root, '.build', 'site', 'x', 'index.html'), '<script src="/evil.js"></script>');
+  writeFileSync(path.join(root, '.build', 'runs.json'), JSON.stringify({ prioritize: ['"><button hx-post="/cards/a/open" hx-trigger="load">'], consolidate: [{ toString: 1 }, 'x', -5, 1e99] }));
+  const s = await startServer({ root, port: 0, runClaude: async () => ({}) });
+  open.push(s);
+  const port = s.server.address().port;
+  const home = await request(port, 'GET', '/');
+  assert.equal(home.status, 200);
+  assert.doesNotMatch(home.body, /id="raw-html"/, 'a config/ folder beside the written config is gone before Hugo runs');
+  assert.doesNotMatch(home.body, /hx-trigger="load"/);
+  assert.match(home.body, /data-prioritize-ms="30000" data-consolidate-ms="30000"/, 'timings that aren\'t times are dropped');
+  assert.equal((await request(port, 'GET', '/evil.js')).status, 404);
+  assert.equal((await request(port, 'GET', '/x/index.html')).status, 404);
+});
+
+test('a board\'s cards folder can only hold cards: a template, an HTML page, a folder or an index.md in it is never read', async () => {
+  const root = makeBoard({ cards: [{ slug: 'a', title: 'A', status: 'idea', created: '2026-11-01' }] });
+  const cards = path.join(root, 'cards');
+  writeFileSync(path.join(cards, '_content.gotmpl'), '{{ $.AddPage (dict "path" "zz" "title" "ADAPTER RAN" "params" (dict "status" "idea" "created" "2026-11-01")) }}');
+  writeFileSync(path.join(cards, 'b.html'), '---\ntitle: B\nstatus: idea\ncreated: 2026-11-01\n---\n</div><b hx-post="/x" hx-trigger="load">raw</b>\n');
+  writeFileSync(path.join(cards, '_index.md'), '---\ntitle: Section\ncascade:\n  build:\n    render: always\n---\n');
+  mkdirSync(path.join(cards, 'sub'));
+  writeFileSync(path.join(cards, 'sub', '_content.gotmpl'), '{{ $.AddPage (dict "path" "yy" "title" "ADAPTER RAN" "params" (dict "status" "idea" "created" "2026-11-01")) }}');
+  const s = await startServer({ root, port: 0, runClaude: async () => ({}) });
+  open.push(s);
+  const home = await request(s.server.address().port, 'GET', '/');
+  assert.equal(home.status, 200, home.body);
+  assert.deepEqual(columns(home.body).idea.cards.map((c) => c.slug), ['a']);
+  assert.doesNotMatch(home.body, /ADAPTER RAN|hx-trigger="load"/);
+});
+
+test('the Hugo config lets a card be Markdown and nothing more: no HTML content, no program, no request, no environment', async () => {
+  const { siteConfig } = await import('../lib/site.mjs');
+  const { security } = siteConfig(makeBoard(BASIC));
+  assert.deepEqual(security, { enableInlineShortcodes: false, allowContent: ['^text/markdown$'], exec: { allow: 'none', osEnv: 'none' }, funcs: { getenv: 'none' }, http: { methods: 'none', urls: 'none' } });
+  // Hugo enforces it: a card that asks to be HTML fails the build, which names the card, and nothing of it is drawn
+  const root = makeBoard({ cards: [{ slug: 'a', title: 'A', status: 'idea', created: '2026-11-01', markup: 'html', body: '</div><b hx-post="/x" hx-trigger="load">raw</b>\n' }] });
+  const s = await startServer({ root, port: 0, runClaude: async () => ({}) });
+  open.push(s);
+  const home = await request(s.server.address().port, 'GET', '/');
+  assert.equal(home.status, 500);
+  assert.match(home.body, /cards\/a\.md[\s\S]*text\/html/);
+  assert.doesNotMatch(home.body, /hx-trigger="load"/);
+});
+
+test('a form too big to be a card\'s is refused before it is read whole', async () => {
+  const { post, root } = await serve();
+  const r = await post('/cards', { form: { title: 'x'.repeat(2_000_000) } });
+  assert.equal(r.status, 413);
+  assert.ok(!readdirSync(path.join(root, 'cards')).some((f) => f.startsWith('xxxx')));
+});
+
+test('a terminal program that isn\'t on this machine is a message on the board, and the server keeps running', async () => {
+  const root = makeGlobalBoard({ ...BASIC, data: { ...BASIC.data, terminal: { open: ['no-such-terminal-anywhere', '{dir}', '{command}'] } } });
+  const s = await startServer({ root, port: 0, runClaude: async () => ({}) });
+  open.push(s);
+  const port = s.server.address().port;
+  const r = await request(port, 'POST', '/cards/i-new/open');
+  assert.match(flash(r.body), /Couldn&#39;t start no-such-terminal-anywhere \(ENOENT\)[\s\S]*\.config\/zenboard\/terminal\.yaml/);
+  assert.doesNotMatch(flash(r.body), /Opened/);
+  assert.equal((await request(port, 'GET', '/')).status, 200, 'still up');
 });

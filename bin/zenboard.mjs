@@ -1,16 +1,18 @@
 #!/usr/bin/env node
-// zenboard: `init` sets up a board in this repo, `serve` runs it, anything else is a card command (cli.mjs).
+// zenboard: `init` sets up a board (this repo's .board/, or ~/.zenboard with --global), `serve` runs it, `projects`
+// lists what the global board tracks, and anything else is a card command (cli.mjs).
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { findRoot, globalRoot, PKG } from '../lib/site.mjs';
+import { findRoot, globalRoot, hugoProblem, PKG } from '../lib/site.mjs';
 import { boardConfig, discoverProjects } from '../lib/projects.mjs';
 
 const HELP = `zenboard: a local kanban board for your Claude Code sessions, skills, workflows and agents
 
   zenboard init --global            one board for all your projects, in ~/.zenboard (recommended)
   zenboard init                     a board for this repo alone, in .board/ (wins over the global one here)
-  zenboard serve [--port 1317]      run the board at http://localhost:1317 (needs Hugo: brew install hugo)
+  zenboard serve [--port 1317]      run the board at http://localhost:1317 (needs Hugo 0.162+: brew install hugo)
   zenboard projects                 the projects the global board tracks
 
 Every command finds the nearest .board/ above the current folder, else ~/.zenboard.
@@ -26,14 +28,21 @@ Card commands (what Claude sessions run; the board's buttons follow the same rul
   list [<status>] | check [--hook] | plans [--card <slug>]
   merge <target> <slug...> [--title <text>] | label <slug> <label> | relabel
   brief | one-thing "<text>" | rank <json>|-
-  sync-sessions [--dry-run]         bring cards in line with this repo's Claude Code sessions
+  sync-sessions [--dry-run]         bring cards in line with Claude Code's sessions (the server does it on every load)
 
-Docs: ${path.join(PKG, 'docs', 'board.md')}`;
+$BOARD_ROOT, when set, names the board's folder and skips the search.
+
+Docs: ${path.join(PKG, 'docs')} (board.md: how it works; plans.md: the plan rules)`;
 
 const [command, ...rest] = process.argv.slice(2);
 
-function init(global) {
+function init(args) {
+  const unknown = args.find((a) => a !== '--global');
+  if (unknown) throw new Error(`zenboard init takes only --global, not "${unknown}"`);
+  const global = args.includes('--global');
   const repo = process.cwd();
+  // A .board/ in your home folder would be the nearest one to everything in it, and hide the global board everywhere
+  if (!global && path.resolve(repo) === path.resolve(os.homedir())) throw new Error('This is your home folder: run zenboard init --global for one board across all your projects, or cd into a repo first');
   const root = global ? globalRoot() : path.join(repo, '.board');
   if (existsSync(root)) {
     console.log(`${root} is already set up.`);
@@ -60,7 +69,7 @@ Next:
        /plugin marketplace add ${PKG}
        /plugin install zenboard@gabezen
   3. Optional, so every session knows the board: add to ~/.claude/CLAUDE.md
-       The kanban board of open work is at ~/.zenboard; read ~/.zenboard/CLAUDE.md before changing a card.
+       The kanban board of open work is Zenboard; run \`zenboard path\` to find it and read its CLAUDE.md before changing a card.
   zenboard projects lists what it tracks; ~/.zenboard/board.yaml leaves projects out.`);
     return;
   }
@@ -79,6 +88,8 @@ Next:
 async function serve() {
   const { values } = parseArgs({ args: rest, options: { port: { type: 'string' } } });
   const root = findRoot();
+  const problem = hugoProblem();
+  if (problem) throw new Error(problem);
   const { startServer, PORT } = await import('../serve.mjs');
   const port = values.port ? Number(values.port) : PORT;
   const config = boardConfig(root);
@@ -94,11 +105,15 @@ async function serve() {
 try {
   if (!command || command === 'help' || command === '--help' || command === '-h') console.log(HELP);
   else if (command === '--version' || command === '-v') console.log(JSON.parse(readFileSync(path.join(PKG, 'package.json'), 'utf8')).version);
-  else if (command === 'init') init(rest.includes('--global'));
+  else if (command === 'init') init(rest);
   else if (command === 'projects') {
     const config = boardConfig(findRoot());
     if (!config.global) console.log('This is a repo board: it tracks this repo alone. zenboard init --global makes the board for all projects.');
-    else for (const p of discoverProjects({ ignore: config.ignore })) console.log(`${p.name}\t${p.path}`);
+    else {
+      const found = discoverProjects({ ignore: config.ignore });
+      for (const p of found) console.log(`${p.name}\t${p.path}`);
+      if (!found.length) console.log('No projects yet: none of the folders you\'ve used Claude Code in is there to track (temp folders and the ones board.yaml ignores are left out).');
+    }
   }
   else if (command === 'serve') await serve();
   else await import('../cli.mjs');

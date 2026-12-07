@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// `npm run demo`: a made-up board in a temp folder, served at http://localhost:1399, to try Zenboard without touching
+// `npm run demo`: a made-up board in a temp folder, served at http://127.0.0.1:1399, to try Zenboard without touching
 // your own sessions, and to take the README's screenshots from. Every card, project, skill and plan here is a sample.
 import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
@@ -132,5 +132,5 @@ Goal: Stripe checkout for the Pro plan, with webhooks that keep accounts in step
 4. **Not started: launch check.** In short: run the whole flow once with a real card. Who: Me. Read: Goal. Needs: 3. Does: a real purchase and refund. Done when: the refund lands.
 `);
 
-const { url } = await startServer({ root, port, tools: claude, plans: repo, openTerminal: () => {} });
+const { url } = await startServer({ root, port, tools: claude, plans: repo, openTerminal: () => { throw new Error('This is the demo. On your own board, this opens the card\'s session in a terminal'); } });
 console.log(`The demo board is at ${url} (made-up cards, from ${base})`);

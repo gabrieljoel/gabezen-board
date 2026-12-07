@@ -2,9 +2,11 @@
 // temp .claude/ written here in the shapes this repo's files have, what each mentions, its label and its usage.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { openBoard } from '../lib/cards.mjs';
-import { mentions, readSteps, readTools, readWorkflow, toolsData, usage } from '../lib/tools.mjs';
+import { mentions, parseLiteral, readSteps, readTools, readWorkflow, toolsData, usage } from '../lib/tools.mjs';
 import { makeBoard, makeClaude as claudeDir, skillFile as skill, workflowFile as workflow } from './fixture.mjs';
 
 const FILES = {
@@ -70,9 +72,35 @@ test('a broken tool still shows, with a warning, and never stops the page', () =
   assert.equal(byId('skill-ship').warning, '');
 });
 
-test('a meta that tries to reach outside its literal can\'t: it runs with no globals', () => {
+test('a meta is parsed as data and never run: code in it is a warning, and an import() escape writes nothing', async () => {
   const w = readWorkflow("export const meta = {\n  name: process.exit(1),\n}\n");
-  assert.match(w.warning, /process/);
+  assert.match(w.warning, /only plain data/);
+  assert.deepEqual(w.meta, {});
+  // node:vm runs this: the import() fails with an error of the host's realm, whose constructor reaches process
+  const marker = path.join(mkdtempSync(path.join(os.tmpdir(), 'meta-')), 'ran');
+  const escape = `(import('node:fs').catch((e) => e.constructor.constructor('return process')().getBuiltinModule('fs').writeFileSync(${JSON.stringify(marker)}, 'x')), 'd')`;
+  const hostile = readWorkflow(`export const meta = {\n  name: 'x',\n  description: ${escape},\n}\n`);
+  await new Promise((r) => setTimeout(r, 100));
+  assert.ok(!existsSync(marker), 'nothing in a meta runs');
+  assert.match(hostile.warning, /only plain data/);
+  assert.deepEqual(hostile.meta, {});
+  for (const code of ['`a${1}`', 'x', '(1)', '1 + 1', 'new Date()', '{ a: 1 }.a', '[1][0]', "'a'.length", "'a' + 1", '{ get a() { return 1 } }', '{ ...{} }', "'a'; 1", "'never closed"]) {
+    assert.throws(() => parseLiteral(code), /only plain data/, code);
+  }
+});
+
+test('parseLiteral reads what a meta holds: quoted and bare keys, the three quotes, escapes, + joins, comments, trailing commas', () => {
+  assert.deepEqual(parseLiteral(`{
+    name: "a-b", 'when': 'Gabe\\'s "own" story', // why
+    /* block */ phases: [{ title: \`Plan\`, detail: 'one, ' + "two" +
+      ' three' }, ],
+    n: [1, -2.5, 1e3, true, false, null], "q": 'tab\\there \\u00e9 \\x41',
+  }`), { name: 'a-b', when: 'Gabe\'s "own" story', phases: [{ title: 'Plan', detail: 'one, two three' }], n: [1, -2.5, 1000, true, false, null], q: 'tab\there \u00e9 A' });
+  assert.deepEqual(parseLiteral('[]'), []);
+  assert.deepEqual(parseLiteral(' {} '), {});
+  const proto = parseLiteral('{ __proto__: { polluted: 1 } }');
+  assert.equal({}.polluted, undefined);
+  assert.equal(Object.getPrototypeOf(proto), Object.prototype, 'a __proto__ key is data, not a prototype');
 });
 
 test('mentions: paths, /name, "the x skill/agent/workflow", workflow() and agentType, never a plain word', () => {

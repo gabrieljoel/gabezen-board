@@ -61,7 +61,7 @@ test('a tool\'s pane: what, when, how to call it, phases, mentions both ways, us
 
 test('a broken tool shows its warning, in the list and the pane', () => {
   assert.match(html, /href="#workflow-bad">[\s\S]*?class="warn"/);
-  assert.match(detail('workflow-bad'), /class="tool-warning"[^>]*>Its meta doesn&#39;t evaluate/);
+  assert.match(detail('workflow-bad'), /class="tool-warning"[^>]*>Its meta can&#39;t be read/);
 });
 
 test('the filter bar has a chip per kind with its count, and the switch marks Tools', () => {

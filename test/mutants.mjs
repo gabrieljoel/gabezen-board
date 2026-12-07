@@ -1,9 +1,9 @@
 // Usage: npm run mutants. Proves the tests can fail: makes every one-line break of a few kinds in the board's
 // code (a flipped comparison, && for ||, a dropped !, a throw removed...), runs npm test against each in a copy, and
-// lists the breaks no test caught. Run it after changing the tests or the code they guard; it takes a few minutes, so
+// lists the breaks no test caught. Run it after changing the tests or the code they guard; it takes about half an hour, so
 // it's by hand, like flow.mjs. A survivor is either a missing test or a change no input can tell apart (a > that
 // could be >= on millisecond timestamps), and the list below names the ones judged equivalent.
-import { cpSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
@@ -35,7 +35,7 @@ const EQUIVALENT = [
   { file: 'lib/sessions.mjs', before: "const to = ended || age > STALE_MS ? 'done' : age < RECENT_MS ? 'doing' : 'idea';", after: "const to = ended || age > STALE_MS ? 'done' : age <= RECENT_MS ? 'doing' : 'idea';", why: 'a session exactly one day old to the millisecond' },
   { file: 'lib/projects.mjs', before: 'const newest = files.reduce((a, b) => (statSync(b).mtimeMs > statSync(a).mtimeMs ? b : a));', after: 'const newest = files.reduce((a, b) => (statSync(b).mtimeMs >= statSync(a).mtimeMs ? b : a));', why: TIE },
   { file: 'lib/projects.mjs', before: 'if (!was || touched > was.touched) byPath.set(p, { path: p, name: path.basename(p), sessions: dir, touched });', after: 'if (!was || touched >= was.touched) byPath.set(p, { path: p, name: path.basename(p), sessions: dir, touched });', why: TIE },
-  { file: 'lib/terminal.mjs', before: "export const launch = (args) => spawn(args[0], args.slice(1), { detached: true, stdio: 'ignore', env: cleanEnv() }).unref();", after: "export const launch = (args) => spawn(args[0], args.slice(1), { detached: false, stdio: 'ignore', env: cleanEnv() }).unref();", why: 'only shows when the board is killed with its process group, which a test can\'t do without flakiness' },
+  { file: 'lib/terminal.mjs', before: "const child = spawn(args[0], args.slice(1), { detached: true, stdio: 'ignore', env: cleanEnv() });", after: "const child = spawn(args[0], args.slice(1), { detached: false, stdio: 'ignore', env: cleanEnv() });", why: 'only shows when the board is killed with its process group, which a test can\'t do without flakiness' },
   { file: 'lib/tools.mjs', before: "if (!lines[0]?.startsWith(META_START) || end < 0) warning = `It doesn't start with \\`${META_START.trim()} {\\``;", after: "if (!lines[0]?.startsWith(META_START) || end <= 0) warning = `It doesn't start with \\`${META_START.trim()} {\\``;", why: 'end is 0 only when line 0 is }, which already failed startsWith' },
   { file: 'lib/tools.mjs', before: 'const to = from < 0 ? -1 : comment.findIndex((l, i) => i > from && /^[A-Z]/.test(l));', after: 'const to = from < 0 ? -1 : comment.findIndex((l, i) => i >= from && /^[A-Z]/.test(l));', why: 'line `from` is the args line, which starts with args, never a capital' },
   { file: 'lib/tools.mjs', before: "const line = text.slice(text.lastIndexOf('\\n', m.index) + 1, end < 0 ? undefined : end);", after: "const line = text.slice(text.lastIndexOf('\\n', m.index) + 1, end <= 0 ? undefined : end);", why: 'end is a newline after a match that starts with a letter, so never 0' },
@@ -64,8 +64,10 @@ function copy() {
   symlinkSync(path.join(BOARD, 'node_modules'), path.join(dir, 'node_modules'));
   return dir;
 }
+// The test files by name: `node --test` only takes a glob from Node 21 on
+const TESTS = readdirSync(path.join(BOARD, 'test')).filter((f) => f.endsWith('.test.mjs')).map((f) => path.join('test', f));
 const passes = (dir) => new Promise((resolve) => {
-  const run = spawn('node', ['--test', '--test-timeout=15000', 'test/*.test.mjs'], { cwd: dir, stdio: 'ignore' });
+  const run = spawn('node', ['--test', '--test-timeout=15000', ...TESTS], { cwd: dir, stdio: 'ignore' });
   const timer = setTimeout(() => run.kill('SIGKILL'), TEST_RUN_MS);
   run.on('close', (code) => { clearTimeout(timer); resolve(code === 0); });
 });

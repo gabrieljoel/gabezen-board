@@ -8,7 +8,7 @@ argument-hint: "new <what it's for> | revise <plans/file.md>"
 
 Arguments: $ARGUMENTS
 
-Zenboard's `docs/plans.md` says what a plan holds, how build steps are written and how status is tracked; read it first (if the repo has its own `plans/CLAUDE.md`, that wins), and never restate it in a plan or here. No mode given: a path in `plans/` means **revise**, anything else **new**; ask only if neither fits.
+Zenboard's `docs/plans.md` says what a plan holds, how build steps are written and how status is tracked. It ships with the zenboard package, not with this repo: the last line of `zenboard help` prints its folder. Read it first (if the repo has its own `plans/CLAUDE.md`, that wins), and never restate it in a plan or here. No mode given: a path in `plans/` means **revise**, anything else **new**; ask only if neither fits.
 
 ## new
 

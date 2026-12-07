@@ -38,6 +38,7 @@ const TOOLS_PAGE = 'tools/index.html'; // pages/tools.md, drawn by layouts/tools
 // finished, or USUAL_MS until it has one (the half minute the button promised before the board timed its own)
 const RUNS_KEPT = 5;
 const USUAL_MS = 30_000;
+const FORM_MAX = 1_000_000; // characters of a POST's form the server reads
 const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -74,8 +75,10 @@ export async function startServer({ root, repo = null, port = PORT, runClaude = 
   const columnLabel = (status) => yaml.load(readFileSync(path.join(root, 'data', 'flow.yaml'), 'utf8')).columns.find((c) => c.status === status)?.label ?? status;
   const runsFile = path.join(root, '.build', 'runs.json'); // { prioritize: [ms, …], consolidate: [ms, …] }
   let runs = {};
-  try { runs = JSON.parse(readFileSync(runsFile, 'utf8')); } catch { /* none timed yet */ }
-  const usual = (kind) => (runs[kind]?.length ? median(runs[kind]) : USUAL_MS);
+  try { runs = JSON.parse(readFileSync(runsFile, 'utf8')) ?? {}; } catch { /* none timed yet */ }
+  // The times go into the page as they are, so only real times count: .build/ is a cache anyone could have left there
+  const times = (kind) => (Array.isArray(runs[kind]) ? runs[kind].filter((ms) => Number.isInteger(ms) && ms > 0 && ms < 24 * 3_600_000) : []);
+  const usual = (kind) => (times(kind).length ? median(times(kind)) : USUAL_MS);
   const scansFile = path.join(root, '.build', 'sessions.json');
   const scans = sessions || projects ? loadScans(scansFile) : new Map(); // where each session file was last read (lib/sessions.mjs)
   const sync = () => {
@@ -164,7 +167,7 @@ export async function startServer({ root, repo = null, port = PORT, runClaude = 
       const oneThing = board.oneThing(); // a ranking answers this one, even if it changes mid-run
       save(await runClaude({ system: readFileSync(path.join(PKG, instructions), 'utf8'), prompt: brief, schema }), oneThing);
       // Only a run that finished counts toward the usual time: a timeout or a refusal says nothing about it
-      runs = { ...runs, [kind]: [...(runs[kind] ?? []), Date.now() - busy.since].slice(-RUNS_KEPT) };
+      runs = { ...runs, [kind]: [...times(kind), Math.max(1, Date.now() - busy.since)].slice(-RUNS_KEPT) };
       mkdirSync(path.dirname(runsFile), { recursive: true });
       writeFileSync(runsFile, JSON.stringify(runs));
     } catch (e) {
@@ -175,10 +178,13 @@ export async function startServer({ root, repo = null, port = PORT, runClaude = 
     }
   }
 
+  // A form's fields, or null for one too big to be the board's own (a title, a reason, a ONE THING)
   const readForm = (req) => new Promise((resolve) => {
     let body = '';
-    req.on('data', (c) => { body += c; });
-    req.on('end', () => resolve(Object.fromEntries(new URLSearchParams(body))));
+    req.on('data', (c) => {
+      if (body.length <= FORM_MAX) body += c;
+    });
+    req.on('end', () => resolve(body.length > FORM_MAX ? null : Object.fromEntries(new URLSearchParams(body))));
   });
 
   // A GET: the board, the tools page, a plan's page, /busy, or a file of the built site
@@ -236,7 +242,7 @@ export async function startServer({ root, repo = null, port = PORT, runClaude = 
         // The command comes from lib/cards.mjs, never from the request
         const anew = url.searchParams.has('fresh');
         const command = board.openCommand(opening[1], url.searchParams.get('session') || undefined, { fresh: anew });
-        openTerminal(terminalArgs(root, command, board.projectOf(opening[1])));
+        await openTerminal(terminalArgs(root, command, board.projectOf(opening[1])));
         flash = `${anew ? 'Started a new session on' : 'Opened'} “${board.title(opening[1])}” in Claude Code.`;
       }
       else if (url.pathname === '/one-thing') board.setOneThing(form.text);
@@ -276,6 +282,7 @@ export async function startServer({ root, repo = null, port = PORT, runClaude = 
     if (req.headers.origin !== `http://${req.headers.host}`) return res.writeHead(403).end('Forbidden');
 
     const form = await readForm(req);
+    if (!form) return res.writeHead(413).end('Too much text for one form');
     const last = undo;
     if (url.pathname !== '/undo') undo = null;
     const flash = await act(url, form, last);

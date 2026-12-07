@@ -20,7 +20,7 @@ Every change to a card goes through `zenboard <command>` (`zenboard help` lists 
 
 Read the card's file (`zenboard path <slug>` prints where it is). The latest `## Handoff` section is the brief, written by the session before this one; the notes above it are the background. Read the files it points to before you start.
 
-If a plan builds on this card, `zenboard plans --card <slug>` names it and its next step: that step is this session's work, unless the handoff or the user says otherwise. Read only the sections the step lists, and finish with its "Done when" (`docs/plans.md` "Build steps").
+If a plan builds on this card, `zenboard plans --card <slug>` names it and its next step: that step is this session's work, unless the handoff or the user says otherwise. Read only the sections the step lists, and finish with its "Done when" (the zenboard package's `docs/plans.md`, "Build steps"; `zenboard help` prints where it is).
 
 ## 3. Work, then move the card only when the user says so
 

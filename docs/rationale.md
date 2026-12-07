@@ -14,7 +14,7 @@ The first day, importing the repo's past sessions turned 157 of its 187 sessions
 
 **Why:** a board you have to update by hand goes stale within days, and then nobody trusts it. Claude Code already writes down every session as it runs, so the board reads that record instead of asking you to repeat it.
 
-**What it costs:** the rules are guesses about intent. A session you opened just to ask a question still makes a card. The fixes are cheap (Drop it, or Merge it into the card it belongs to), and a move you make by hand always wins until you use that session again. Waiting cards never move on their own, because only you know when a wait is over.
+**What it costs:** the rules are guesses about intent. They also depend on Claude Code's session files, a format Anthropic doesn't document and can change. A session you opened just to ask a question still makes a card. The fixes are cheap (Drop it, or Merge it into the card it belongs to), and a move you make by hand always wins until you use that session again. Waiting cards never move on their own, because only you know when a wait is over.
 
 **How it stays fast:** each session file is read once, and after that only the lines added since (Claude Code only ever appends). A page load reads a few new lines, not hundreds of files.
 
@@ -22,7 +22,7 @@ The first day, importing the repo's past sessions turned 157 of its 187 sessions
 
 **The choice:** one Markdown file per card, with YAML at the top. No database.
 
-**Why:** a card should outlive the tool. You can grep cards, diff them, edit their notes by hand, and Claude can read them with nothing in between. Git history is the undo for everything, and nothing is ever deleted: Drop sets `status: dropped` and hides the card.
+**Why:** a card should outlive the tool. You can grep cards, diff them, edit their notes by hand, and Claude can read them with nothing in between. For a repo board, git history is the undo for everything. No card file is ever deleted: Drop sets `status: dropped` and hides the card.
 
 **What it costs:** two sessions writing the same card in the same second can lose one of the writes. Each write re-reads the card first and saves through a temp file and a rename, which keeps the window small. Git is the recovery for what's left, and nothing more is built for it.
 
@@ -45,25 +45,29 @@ The first day, importing the repo's past sessions turned 157 of its 187 sessions
 
 ## Local, boring tech
 
-**The choice:** Node's standard library, one YAML parser, Hugo to draw the pages and htmx for the buttons. About 2,200 lines of code, not counting tests.
+**The choice:** Node's standard library, one YAML parser, Hugo to draw the pages and htmx for the buttons. About 2,700 lines of JavaScript (2,400 on the server, 270 in the browser), not counting the templates, the styles and 4,000 lines of tests.
 
-**Why:** Hugo rebuilt a 40-card board in 0.04 seconds when I measured it, so the server simply rebuilds after every change and sends back the whole page. htmx swaps in the board. There's no client state, no partial-page format and no build step for the browser. A broken card shows Hugo's error message and comes back as soon as you fix the file.
+**Why:** Hugo reports 0.04 seconds to build a 40-card board (about 0.08 with the time to start the process), so the server rebuilds after every change and sends back the whole page. htmx swaps in the board. There's no client state, no partial-page format and no build step for the browser. A broken card shows Hugo's error message and comes back as soon as you fix the file.
 
-**What it costs:** you need Hugo installed. That's one binary (`brew install hugo`), and the CSS ships already compiled, so you don't need Sass.
+**What it costs:** you need Hugo installed, version 0.162 or later. That's one binary (`brew install hugo`), though the one in Ubuntu's and Debian's `apt` is too old. The CSS ships already compiled, so you don't need Sass.
 
-## Private, with tests to prove it
+## Private, with a test for each rule
 
-**The choice:** the server binds to 127.0.0.1. It refuses any request whose Host isn't its own, refuses any write whose Origin isn't its own, and can't be framed. Card notes can't add htmx attributes to the page.
+**The choice:** the server binds to 127.0.0.1. It refuses any request whose Host isn't its own, refuses any write whose Origin isn't its own, and can't be framed. Card notes can't add htmx attributes to the page. A repo's `.board/`, `.claude/` and `plans/` are treated as files someone else may have written.
 
-**Why:** a local server is still reachable from your browser, so any web page you visit could try to drive it. The Host check stops DNS rebinding, the Origin check stops cross-site form posts, and the framing headers stop clickjacking. An adversarial review in the first week found that a note's Markdown attribute block could put `hx-*` attributes on the page. Those are now off, and a test covers each fix.
+**Why:** a local server is still reachable from your browser, so any web page you visit could try to drive it. The Host check stops DNS rebinding, the Origin check stops cross-site form posts, and the framing headers stop clickjacking. An adversarial review in the first week found that a note's Markdown attribute block could put `hx-*` attributes on the page. Those are now off.
+
+A second review, the day the board left my site's repo, asked a question the private board never had to: what can a repo you cloned do? It found that a workflow file could run code through `node:vm`, that a card file could put a shell command where a session id belonged, that a repo's board could claim to be the global one and bring its own terminal command, and that a committed build folder could hand Hugo a config. Each is fixed with a test, and [SECURITY.md](../SECURITY.md) lists them.
+
+**What it costs:** the server has no login. Anything already running as you can read your session files without the board, so a password would protect nothing.
 
 ## Claude runs lean
 
 **The choice:** Prioritize and Consolidate make one `claude -p` call each, from a temp folder, with no tools, no MCP servers, no slash commands and no settings, and with a JSON schema for the answer.
 
-**Why:** in the first test, a plain `claude -p` read 137k tokens per run, because every MCP server, skill and setting loaded first. That's about $1.10 at API prices. With everything switched off it read 1.2k tokens, about a cent. The answer is checked against the schema and against the cards that exist, so a made-up slug can't get onto the board.
+**Why:** in the first test, a plain `claude -p` read 137k tokens per run, because every MCP server, skill and setting loaded first. That's about $1.10 at API prices. With everything switched off it read 1.2k tokens, about a cent. What a run reads now is the instructions plus a few lines per open card. The answer is checked against the schema and against the cards that exist, so a made-up slug can't get onto the board.
 
-**What it costs:** Claude only sees card titles, what they wait on, and your ONE THING. It can't open files to judge a card. For a ranking, that's enough.
+**What it costs:** Claude only sees your ONE THING and each card's title, column, label, what it waits on and the first 300 characters of its notes. It can't open files to judge a card. For a ranking, that's enough.
 
 ## One goal to rank against
 
@@ -77,10 +81,10 @@ The first day, importing the repo's past sessions turned 157 of its 187 sessions
 
 **Why:** solo work runs across many repos, and one board shows all of it. A team repo wants its cards committed next to its code. The same lookup git uses for `.git/` makes the skills work either way.
 
-**What it costs:** the global board learns a project's path from the `cwd` its sessions record, because Claude Code's folder names can't be turned back into paths. It leaves out temp folders and folders that are gone, which covers worktrees and eval runs. `board.yaml` can leave out more.
+**What it costs:** the global board learns a project's path from the `cwd` its sessions record, because Claude Code's folder names can't be turned back into paths. It leaves out folders under the system's temp folders and folders that are gone, which covers eval runs and removed worktrees. `board.yaml` can leave out more.
 
 ## Tests that can fail
 
-**The choice:** over 280 tests run against temporary boards in a few seconds. A browser flow (`npm run flow`) clicks through a real page against a fake Claude. A mutation run (`npm run mutants`) breaks the code one line at a time and lists any break no test caught.
+**The choice:** about 300 tests run against temporary boards in under 10 seconds. A browser flow (`npm run flow`) clicks through a real page against a fake Claude. A mutation run (`npm run mutants`, about half an hour) breaks the code one line at a time and lists any break no test caught.
 
 **Why:** the board moves your work around on its own. If a test suite passes no matter what the code does, it isn't protecting anything, and the mutation run is how you check.

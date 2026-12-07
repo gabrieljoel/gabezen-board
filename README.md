@@ -3,53 +3,55 @@
 </p>
 
 <p align="center">
-  <b>A free, open-source kanban board for Claude Code, by <a href="https://gabezen.com">gabezen.com</a>.</b><br>
-  Your sessions become cards on their own. Any card reopens in Claude Code in one click.
+  <b>A local kanban board that reads the session files Claude Code already writes.</b><br>
+  Every session becomes a card, cards move as you work, and any card reopens its session in a terminal.<br>
+  It needs no hooks and no MCP server, and it runs on your machine. MIT, by <a href="https://gabezen.com">gabezen.com</a>.
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-FFAEFA?style=flat-square&labelColor=1E2136"></a>
   <a href="https://github.com/gabrieljoel/gabezen-board/actions"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/gabrieljoel/gabezen-board/test.yml?style=flat-square&label=tests&labelColor=1E2136"></a>
   <img alt="Node 20+" src="https://img.shields.io/badge/node-20%2B-C4C8E8?style=flat-square&labelColor=1E2136">
-  <img alt="Runs on your machine" src="https://img.shields.io/badge/runs-on%20your%20machine-68C685?style=flat-square&labelColor=1E2136">
-  <a href="https://gabezen.com"><img alt="gabezen.com" src="https://img.shields.io/badge/made%20by-gabezen.com-FBBF45?style=flat-square&labelColor=1E2136"></a>
 </p>
 
 <p align="center">
   <a href="#install">Install</a> ·
   <a href="#how-it-works">How it works</a> ·
+  <a href="#what-it-reads-and-writes">What it reads and writes</a> ·
+  <a href="#limits">Limits</a> ·
   <a href="#why-its-built-this-way">Why it's built this way</a> ·
-  <a href="docs/board.md">Docs</a> ·
-  <a href="CONTRIBUTING.md">Contributing</a>
+  <a href="docs/board.md">Docs</a>
 </p>
 
 ---
 
 ## The problem
 
-If you use Claude Code every day, you end up with dozens of sessions across a handful of repos. Some are finished, some are half done, and a few were waiting on somebody else. `claude --resume` shows you a long list, and you have to remember which one was which. A TODO file helps until the day you forget to update it, which is usually the second day.
+If you use Claude Code every day, you end up with dozens of sessions across a handful of repos. Some are finished, some are half done, and a few are waiting on somebody else. `claude --resume` shows a long list, and you have to remember which one was which. A TODO file helps until the day you forget to update it.
 
-I hit this on my own site. Open work lived in an `OPEN.md` and in "Known gaps" lists spread across three docs, and none of them knew which Claude session had touched what. So I built a board that reads the sessions Claude Code already saves and keeps itself up to date. Since November 14, 2026, that board has held **332 cards and 276 Claude Code sessions** of my work on [gabezen.com](https://gabezen.com). Zenboard is that same board, made to work for any repo, or for all of them at once.
+I hit this on my own site. Open work lived in an `OPEN.md` and in "Known gaps" lists spread across three docs, and none of them knew which Claude session had touched what. So I built a board that reads the sessions Claude Code already saves and keeps itself up to date. Since November 14, 2026, that board has held **332 cards and 276 Claude Code sessions** of my work on [gabezen.com](https://gabezen.com). Zenboard is that board, taken out of my site's repo and made to work for any repo, or for all of them at once.
 
 | What you do today | What Zenboard does instead |
 |---|---|
 | Scroll `claude --resume` looking for the right session | Every session is a card with a title, a project and notes. **Open in Claude Code** resumes it in a new terminal. |
-| Keep a TODO file that drifts out of date | Cards move on their own: a session you used today goes to Doing, and one that ended with `/ship` goes to Done. |
-| Re-explain the context to every new session | `/handoff` saves a checked prompt to the card, and the next session starts from it. |
+| Keep a TODO file that drifts out of date | Cards move on their own: a session you used today goes to Doing, and one that ended with `/ship` or `/deploy` goes to Done. |
+| Re-explain the context to every new session | `/handoff` writes the next session's prompt, checks it against the repo and saves it to the card. The next session starts from it. |
 | Forget which skills, agents and workflows you already built | The Tools page lists all of them, with how to call each one and how often you used it. |
-| Guess what to work on next | Set your ONE THING and press Prioritize. Claude ranks the open cards against it and says why. |
+| Guess what to work on next | Write down your ONE THING and press Prioritize. Claude ranks the open cards against it and gives a reason for each. |
 
 ## How it works
 
 <p align="center"><img src="docs/img/flow.png" alt="1. You start a Claude Code session. 2. The session gets a card. 3. /handoff saves the next step. 4. /ship moves it to Done." width="100%"></p>
 
-Claude Code writes every session to `~/.claude/projects/` as it runs. Zenboard reads those files (only the new lines, each time the page loads) and brings the cards in line with them. You don't have to change how you work.
+Claude Code writes every session to a `.jsonl` file under `~/.claude/projects/` as it runs. Each time the board's page loads, Zenboard reads the lines added since the last load and brings the cards in line with them. It only reads those files. It installs no hook and changes nothing in `~/.claude`, so you keep using Claude Code the way you do now.
 
 ## No cards to type
 
 <img src="docs/img/board.png" alt="The board: Ideas, Next, Doing, Waiting and Done columns, a ONE THING above them, and a starred card to do next" width="100%">
 
-A new session gets a card, titled from its first prompt. A card whose session you used in the last day moves to Doing, and a session that ends with `/ship` or `/deploy` moves its card to Done. A card nobody has touched for a week goes to Done too. Waiting cards stay put and say what they're waiting on, with an optional date before which there's no point looking. If you move a card by hand, it stays where you put it until you use its session again.
+A new session gets a card, titled with the session's own title or the first line of its first prompt. A card whose session you used in the last day moves to Doing, and a session that ends with `/ship` or `/deploy` moves its card to Done. A Doing card nobody has touched for a week goes to Done too. Waiting cards stay put and say what they're waiting on, with an optional date before which there's no point looking. If you move a card by hand, it stays where you put it until you use its session again.
+
+The rules are guesses, and some are wrong: a session you opened to ask one question still gets a card. Drop it or merge it into the card it belongs to. Both can be undone.
 
 ## Pick up any session in one click
 
@@ -57,62 +59,73 @@ A new session gets a card, titled from its first prompt. A card whose session yo
 
 Every card has an **Open in Claude Code** key. It opens a terminal in the card's project and runs `claude --resume` on the card's latest session. Each session in the card's notes has its own Open link too, and **Start fresh** begins a new session on the card that reads its latest handoff.
 
-It works with Terminal.app out of the box, and `terminal.yaml` has ready-made settings for Ghostty, iTerm2 and GNOME Terminal. That file is always your own, never a repo's, so a repo you clone can't choose what the Open key runs.
+It works with macOS's Terminal.app out of the box, and `terminal.yaml` has ready-made lines for Ghostty, iTerm2 and GNOME Terminal. That file is read only from your home folder, so a repo you clone can't choose what the Open key runs.
 
-**Drop** and **Merge** each come with an Undo key, and no card file is ever deleted. A dropped card is hidden and stays in git.
+**Drop** and **Merge** each come with an Undo key, and no card file is ever deleted. A dropped card is hidden and its file stays where it was.
 
 <br clear="right">
 
 ## The next session starts where this one stopped
 
-When a session runs long or the work isn't finished, run `/handoff`. It checks the repo's state (git status, the files it will name, the tests it will cite) and writes a short prompt for a fresh session: the goal, what's done, what's decided, and the next steps, each with a check. The prompt is saved to the card, and Zenboard can open the next session on it straight away. Nobody pastes anything.
+When a session runs long or the work isn't finished, run `/handoff`. It checks the repo's state (git status, the files it will name, the tests it will cite) and writes a short prompt for a fresh session: the goal, what's done, what's decided, and the next steps, each with a check. The prompt is saved to the card, and `zenboard open --fresh` starts the next session on it, so you don't paste anything.
 
 ## One board for every project
 
-`zenboard init --global` makes one board at `~/.zenboard` for every project you've used Claude Code in. It finds them from the folder each session ran in. Each card shows its project, the search box filters by project, and Open starts Claude Code in the right folder. It skips temp folders, such as worktrees and eval runs, and folders that no longer exist. To leave out more, list them in `board.yaml`.
+`zenboard init --global` makes one board at `~/.zenboard` for every project you've used Claude Code in. It finds them from the folder each session ran in. Each card shows its project, the search box filters by project, and Open starts Claude Code in that project's folder. It skips temp folders and folders that no longer exist. To leave out more, list them in `~/.zenboard/board.yaml`.
 
-Prefer a board per repo? `zenboard init` inside a repo makes a `.board/` folder you can commit with the code. Every command finds the nearest `.board/` first, the way git finds `.git/`, and falls back to the global board.
+For a board per repo, run `zenboard init` inside the repo. It makes a `.board/` folder you can commit with the code. Every command finds the nearest `.board/` first, the way git finds `.git/`, and falls back to the global board.
 
 ## See every skill, workflow and agent you've built
 
 <img src="docs/img/tools.png" alt="The Tools page: skills, workflows and agents grouped by label, with a workflow's phases and agents drawn as a diagram" width="100%">
 
-The Tools page reads `.claude/` and lists every skill, agent and workflow, grouped by what it's for. Click one to see what it does, when to use it and how to call it, plus the tools it mentions and the ones that mention it, and how often your sessions actually used it. A workflow's phases and agents are drawn from its own source file, so the diagram is always current.
+The Tools page reads `.claude/` (the repo's, or `~/.claude` on the global board) and lists every skill, agent and workflow, grouped by what it's for. Click one to see what it does, when to use it and how to call it, plus the tools it mentions, the ones that mention it, and how often your sessions used it. A workflow's phases and agents are read from its source file on each load. The file is parsed as text and never run.
 
 ## Long work gets a plan you can see
 
 <img src="docs/img/plan.png" alt="A plan's page: a row of steps with a decision waiting, the next step with its copy key, and what's waiting on you" width="100%">
 
-For work that takes more than one session, write a plan in `plans/` (the `/project-plan` skill does this for you). The board draws it as a page showing the steps done and left, the decisions still open, the next step with a key that copies its `/card` command, and what's waiting on you. The card shows the plan's progress as a row of dots.
+For work that takes more than one session, write a plan in the repo's `plans/` folder (the `/project-plan` skill writes one in the format the board reads, described in [docs/plans.md](docs/plans.md)). The board draws it as a page showing the steps done and left, the decisions still open, the next step with a key that copies its `/card` command, and what's waiting on you. The card shows the plan's progress as a row of dots. Plans are a repo board's feature. The global board doesn't show them.
 
 ## Ask Claude what matters most
 
-Type your ONE THING into the box at the top (from Gary Keller: the one thing that makes everything else easier or unnecessary). Then press **Prioritize**. One `claude -p` call ranks the open cards against it, gives each one a reason, picks the card to do next, and suggests what to drop. It runs on your own Claude login, with no tools, no MCP servers and no settings loaded, so a run reads about 1,200 tokens. **Consolidate** works the same way: it groups the cards in a column that are really one piece of work, so you can merge them.
+Type your ONE THING into the box at the top (from Gary Keller: the one thing that makes everything else easier or unnecessary). Then press **Prioritize**. One `claude -p` call ranks the open cards against it, gives each one a reason, picks the card to do next, and suggests up to three to drop. It moves nothing. The call runs on your own Claude login with no tools, no MCP servers and no settings loaded, so Claude reads the instructions and a few lines per open card. In my test that came to about 1,200 tokens. **Consolidate** works the same way: it groups the cards in a column that are one piece of work, so you can merge them.
 
 ## Install
 
-You need [Node](https://nodejs.org) 20 or later, [Hugo](https://gohugo.io/installation/) (`brew install hugo`) and [Claude Code](https://claude.com/claude-code).
+You need:
+
+- [Node](https://nodejs.org) 20 or later.
+- [Hugo](https://gohugo.io/installation/) 0.162 or later, which draws the pages (`brew install hugo`). The version in Ubuntu's and Debian's `apt` is older than that, so on Linux take a release from Hugo's site. `zenboard serve` tells you if yours is missing or too old.
+- [Claude Code](https://claude.com/claude-code), since its sessions are what the board shows.
+- macOS or Linux. Windows is untested.
 
 ```bash
 npm install -g github:gabrieljoel/gabezen-board
 zenboard init --global      # one board for all your projects, in ~/.zenboard
-zenboard serve              # then open http://localhost:1317
+zenboard serve              # runs in the foreground; open http://localhost:1317
 ```
 
-Then add the skills (`/card`, `/handoff`, `/board`, `/prioritize`, `/project-plan`) in Claude Code:
+The package isn't on npm yet, so the install comes from GitHub. It's named `gabezen-board` and the command it installs is `zenboard`. It has one direct dependency, `js-yaml`.
+
+That's a working board. The first load reads your existing sessions, so the cards are already there.
+
+Two optional steps make Claude sessions use the board. First, add the skills (`/card`, `/handoff`, `/board`, `/prioritize`, `/project-plan`) in Claude Code:
 
 ```
 /plugin marketplace add gabrieljoel/gabezen-board
 /plugin install zenboard@gabezen
 ```
 
-Last, add one line to `~/.claude/CLAUDE.md`, so every session knows the board is there:
+Second, add one line to `~/.claude/CLAUDE.md`, so every session knows the board is there:
 
 ```
 The kanban board of open work is Zenboard; run `zenboard path` to find it and read its CLAUDE.md before changing a card.
 ```
 
-Want to look around first? `git clone`, `npm install`, then `npm run demo` serves a board of sample cards at http://127.0.0.1:1399. It doesn't touch your own sessions.
+**To look around first:** `git clone https://github.com/gabrieljoel/gabezen-board`, `npm install`, then `npm run demo` serves a board of sample cards at http://127.0.0.1:1399. It reads none of your sessions.
+
+**To remove it:** `npm uninstall -g gabezen-board`, delete `~/.zenboard` (or the repo's `.board/`), and `/plugin uninstall zenboard@gabezen`. Nothing else was written.
 
 ## How to use it, step by step
 
@@ -122,19 +135,19 @@ Want to look around first? `git clone`, `npm install`, then `npm run demo` serve
 zenboard serve
 ```
 
-Open http://localhost:1317. The first load reads your sessions, so if you've used Claude Code before, cards are already waiting in Doing and Done. You can also ask any Claude session to "start the board" (the `/board` skill), and it starts the server in the background and opens the page.
+Open http://localhost:1317. The first load reads your sessions, so if you've used Claude Code before, cards are already waiting in Doing and Done. With the skills installed you can also ask any Claude session to "start the board" (the `/board` skill). It starts the server in the background and opens the page.
 
 ### 2. Add an idea
 
 <img src="docs/img/use-add.png" alt="The box at the top of the board with a new idea typed in" width="100%">
 
-Type in the box at the top and press Enter. The card lands in Ideas, with a label picked from its title. Nothing else to fill in. From a terminal, `zenboard new "Add a CSV export"` does the same.
+Type in the box at the top and press Enter. The card lands in Ideas, with a label picked from the words in its title. There's nothing else to fill in. From a terminal, `zenboard new "Add a CSV export"` does the same.
 
 ### 3. Work on a card
 
 Press **Open in Claude Code** on any card. If the card has a session, that session resumes in a new terminal. If not, a new session starts with `/card <slug>`, which records itself on the card, reads the card's notes and its latest handoff, and starts working from there.
 
-Already inside a session? Type `/card <slug>`. To start a new card from a session, use `/card new Fix the signup redirect`.
+From inside a session, type `/card <slug>`. To start a new card from a session, use `/card new Fix the signup redirect`.
 
 ### 4. Move cards when things change
 
@@ -145,9 +158,9 @@ Hover a card to see its keys. Each column offers only the moves that make sense 
 - **Mark done** when it's finished.
 - **Waiting on…** when it's blocked. Say on what or whom, and optionally pick a date before which there's no point looking. When the date comes, the card shows "Ready since".
 - **Pause** sends it back to Next and frees a spot in Doing.
-- **Drop** hides it. The file stays in git.
+- **Drop** hides it. The file stays on disk.
 
-You can also just tell Claude: "this is waiting on the designer until Friday", "close this card". The `/card` skill runs the same move the button would.
+You can also tell Claude "this is waiting on the designer until Friday" or "close this card". The `/card` skill runs the same move the button would.
 
 <br clear="right">
 
@@ -165,7 +178,7 @@ Drop and Merge both say what they did, with an **Undo** key that puts back exact
 
 ### 7. Hand off before you stop
 
-Out of context, or done for the day with work left? Run `/handoff` (with the next goal, if you know it). Claude checks the repo, writes the next session's prompt and saves it to the card under a dated heading:
+When the context is running out, or you're done for the day with work left, run `/handoff` (with the next goal, if you know it). Claude checks the repo, writes the next session's prompt and saves it to the card under a dated heading:
 
 ```
 /card stripe-checkout-for-the-pro-plan
@@ -181,7 +194,7 @@ Then it opens the next session on the card in a new terminal, already pointed at
 
 ### 8. Decide what's next
 
-Write your ONE THING in the box above the columns and press **Prioritize**. In about half a minute the columns re-sort, each card shows why it sits where it does, the card to do next gets a ★, and cards worth dropping say so. Nothing moves on its own: you decide.
+Write your ONE THING in the box above the columns and press **Prioritize**. In about half a minute the columns re-sort, each card shows why it sits where it does, the card to do next gets a ★, and cards worth dropping say so. No card changes column. You decide what to do with the ranking.
 
 ### Quick reference
 
@@ -190,88 +203,132 @@ Write your ONE THING in the box above the columns and press **Prioritize**. In a
 | Work on a card | `/card <slug>` in Claude Code, or **Open in Claude Code** on the board |
 | Add an idea | Type it in the box at the top of the board, or `zenboard new "Title"` |
 | Stop for now and continue later | `/handoff` |
-| Finish | `/ship` (Claude Code's own), or move the card to Done |
+| Finish | `/ship` (Claude Code's own) or a `/deploy` skill of yours, or **Mark done** on the card |
 | Rank the board | **Prioritize** on the board, or `/prioritize` |
 | See every command | `zenboard help` |
 
-The board's buttons and the `zenboard` commands go through the same code, so a Claude session can't make a move the board would refuse.
+The board's buttons and the `zenboard` commands go through the same module (`lib/cards.mjs`), so a move the board refuses is refused from a Claude session too.
 
 ## Configure
 
-Each file lives in the board's `data/` folder (`~/.zenboard/data/`, or `.board/data/` for a repo board), except `terminal.yaml`, which is always yours.
+Each file lives in the board's `data/` folder (`~/.zenboard/data/`, or `.board/data/` for a repo board), except `terminal.yaml`, which is read only from your home folder.
 
 | File | What it sets |
 |---|---|
 | `flow.yaml` | The columns, their captions, which moves each one offers, and how each sorts |
 | `labels.yaml` | The labels cards and tools get: the words that pick each one, and its color |
-| `terminal.yaml` | How Open in Claude Code starts a terminal (Terminal.app, Ghostty, iTerm2, GNOME Terminal). It lives in `~/.zenboard/data/` or `~/.config/zenboard/`, never in a repo |
-| `board.yaml` | The global board only: the projects to leave out |
+| `terminal.yaml` | How Open in Claude Code starts a terminal (Terminal.app, Ghostty, iTerm2, GNOME Terminal). It's read from `~/.zenboard/data/` or `~/.config/zenboard/`, never from a repo |
+| `board.yaml` | The global board only (`~/.zenboard/board.yaml`): the projects to leave out |
 
-## Private by design
+## What it reads and writes
 
-Zenboard runs on your machine and talks to nothing else.
+Zenboard runs on your machine. It has no account, no telemetry and no network code of its own.
 
-- The server listens on 127.0.0.1 only. It answers only requests addressed to its own host and port, so a web page that points a DNS name at your machine gets nothing.
-- Any change has to come from the board's own pages: writes from another origin are refused, and no other site can frame the board.
-- A strict Content-Security-Policy lets the page run only the board's own scripts and talk only to the board, with htmx's eval turned off.
-- A repo board can't decide what the Open key runs. The terminal command comes from your own config, and a card's project folder has to be a real folder.
-- No telemetry and no network calls. Prioritize and Consolidate run your local `claude` CLI on a short brief of card titles.
-- Cards are plain Markdown files. Read them, grep them, commit them, or delete the folder.
+| | Where | What |
+|---|---|---|
+| Reads | `~/.claude/projects/*/*.jsonl` | Claude Code's session files. From each it takes the session's title (or the first line of your first prompt, cut to 80 characters), its timestamps, the folder it ran in, the slash commands you typed and the names of the skills, agents and workflows it called. Nothing else in a transcript is kept. |
+| Reads | `.claude/` and `plans/` | A repo board reads the repo's own. The global board reads `~/.claude` and no plans. |
+| Writes | `~/.zenboard/` or the repo's `.board/` | One Markdown file per card in `cards/`, your settings and the last ranking in `data/`, and a cache in `.build/`. |
+| Runs | `hugo` | Draws the pages. Its config turns off Hugo's network, exec and environment access. |
+| Runs | your terminal and `claude` | Only when you press Open, with a command built from a session id or a card's slug. |
+| Sends | to Anthropic, through your `claude` CLI | Only when you press Prioritize or Consolidate: your ONE THING and, for each open card, its title, column, label, what it waits on and the first 300 characters of its notes. |
 
-Each of these has a test. See [SECURITY.md](SECURITY.md) for how to report a problem.
+It writes nothing to `~/.claude` and nothing in a repo outside `.board/`.
+
+One thing to know before you commit a repo's `.board/`: a card's title can be the first line of a prompt you typed. Read the cards before you push them, the same as any other file.
+
+## Security
+
+The board is a web server that can open a terminal, so I treat a web page in your browser and a repo you cloned as attackers.
+
+- The server listens on 127.0.0.1 only and answers only requests whose Host is `localhost` or `127.0.0.1` on its own port, so a DNS name pointed at your machine gets nothing.
+- A write must carry the board's own Origin, and no other site can frame the board.
+- A Content-Security-Policy lets the page run only the board's own script files and talk only to the board. htmx runs with eval turned off.
+- A cloned repo's `.board/` is treated as untrusted. Its cards are drawn as Markdown with raw HTML off. It can't set what the Open key runs or where, can't claim to be the global board, and can't hand Hugo a template or a config. A workflow file in its `.claude/` is parsed, never executed.
+- The command Open runs is built from a session id that matches Claude Code's id format or from a card's slug, never from text in a request or a card.
+- Prioritize and Consolidate run `claude -p` with every tool off, so the worst a hostile card title can do is skew a ranking.
+
+Each of these has a test in `test/`. A review before this release found three ways a cloned repo could have run commands on your machine and two ways it could have handed Hugo its own config or templates. All five are fixed, each with a test, and [SECURITY.md](SECURITY.md) lists them along with what's out of scope and how to report a problem.
+
+## Limits
+
+- **It depends on a file format Anthropic doesn't document.** Zenboard reads Claude Code's session files, and a Claude Code update can change them. If that happens the board stops updating cards until I catch up. It can't damage your sessions, because it never writes to them. Zenboard is not affiliated with Anthropic.
+- **macOS is where it's used.** I run it on macOS every day. CI runs the tests on Ubuntu and macOS. On Linux, Open in Claude Code needs one line of config (see Questions). Windows is untested.
+- **It's version 0.1.0.** It ran for three weeks inside my site's repo and was made into a standalone tool on December 7, 2026. The global board came with that step, so it has had the least use.
+- **One person, one machine.** There are no accounts and no sync. A repo board is shared the way the code is, through git.
+- **The server has no login.** Anything running as you on your machine can already read your sessions, so the board doesn't defend against it.
 
 ## Why it's built this way
 
 The short version is below. The long one, with what each choice costs, is in [docs/rationale.md](docs/rationale.md).
 
-- **The board keeps itself.** A board you have to update dies within a week. Claude Code already records every session, so the board reads that record instead of asking you.
-- **Plain files in git.** One Markdown file per card, so cards survive the tool, diff cleanly, and Claude can read them with no API.
-- **Few features, on purpose.** No subtasks, tags, due dates, manual priorities or drag and drop. Each move is a button that the column's rules allow, so a click and a Claude session follow the same rules.
-- **Local and boring tech.** Node's standard library, Hugo and htmx, about 2,200 lines plus tests. Hugo rebuilds a 40-card board in 0.04 seconds, so every change simply redraws the page.
-- **Claude runs lean.** Prioritize started out reading 137k tokens of MCP servers and settings per run. Turning all of that off brought it down to 1.2k, about a cent at API prices.
+- **The board keeps itself.** Every board I had to update by hand went stale within a week. Claude Code already records every session, so the board reads that record instead of asking me.
+- **Plain files.** One Markdown file per card with YAML on top, so the cards outlive the tool and Claude can read them with no API. A repo board's cards can go in git with the code.
+- **Few features, on purpose.** No subtasks, tags, due dates, manual priorities or drag and drop. Each move is a button the column's rules allow, so a click and a Claude session follow the same rules.
+- **Local and boring tech.** Node's standard library, one YAML parser, Hugo and htmx. That's about 2,700 lines of JavaScript (2,400 on the server, 270 in the browser) with 4,000 lines of tests. Hugo reports 0.04 seconds to build a 40-card board, so the server rebuilds the whole page after every change.
+- **Claude runs lean.** My first Prioritize run read 137k tokens, because `claude -p` loaded every MCP server, skill and setting first. With all of that turned off, the same run read 1.2k, about a cent at API prices.
 
 ## Questions
 
 <details>
 <summary><b>Do I have to change how I use Claude Code?</b></summary>
 
-No. Cards come from the sessions you already run. The skills are optional extras for working from a card and handing off between sessions.
+No. Cards come from the sessions you already run. The skills are optional. They add working from a card and handing off between sessions.
+
 </details>
 
 <details>
 <summary><b>Does anything leave my machine?</b></summary>
 
-No. The only outside call is the one you start yourself with Prioritize or Consolidate, through your own `claude` CLI and login. See <a href="#private-by-design">Private by design</a>.
+Only when you press Prioritize or Consolidate. That one call goes through your own `claude` CLI and login, and carries card titles and the start of their notes. Nothing else makes a network request. See <a href="#what-it-reads-and-writes">What it reads and writes</a>.
+
 </details>
 
 <details>
 <summary><b>Does it work on Linux and Windows?</b></summary>
 
-Linux, yes: put the GNOME Terminal line in `~/.config/zenboard/terminal.yaml`. Windows is untested. The board itself is Node and Hugo and should run, but Open in Claude Code needs a `terminal.yaml` for your terminal. A pull request with one is welcome.
+On Linux the board runs, and Open in Claude Code needs one step: copy the GNOME Terminal line from the header of `data/terminal.yaml` into `~/.config/zenboard/terminal.yaml` (or write the line for your own terminal). Until you do, Open says it couldn't start `osascript` and names that file. Windows is untested. The board is Node and Hugo and may run, but nobody has tried it. A pull request with a `terminal.yaml` line for another terminal is welcome.
+
 </details>
 
 <details>
 <summary><b>Why does it need Hugo?</b></summary>
 
-Hugo draws every page from the card files in a few hundredths of a second, so the server can simply rebuild after each change. It's one binary to install, and there's no JavaScript build step.
+Hugo draws every page from the card files in a few hundredths of a second, so the server rebuilds after each change and there's no JavaScript build step or client state. The cost is one more binary to install. The reasoning is in [docs/rationale.md](docs/rationale.md).
+
 </details>
 
 <details>
 <summary><b>What does it cost?</b></summary>
 
-Nothing. It's MIT licensed. Prioritize and Consolidate use your own Claude plan, about 1,200 tokens a run.
+Nothing. It's MIT licensed. Prioritize and Consolidate use your own Claude plan: the instructions plus a few lines per open card, which was about 1,200 tokens a run in my test.
+
+</details>
+
+<details>
+<summary><b>Does it use hooks or an MCP server?</b></summary>
+
+Neither. It reads the session files from disk. `zenboard check --hook` exists if you want a PostToolUse hook that checks hand-edited cards, and it's optional ([docs/board.md](docs/board.md)).
+
+</details>
+
+<details>
+<summary><b>What happens to a session I only used for a quick question?</b></summary>
+
+It gets a card like any other. Scripted runs (`claude -p`) and sessions with nothing typed into them don't. Drop the card, or use Consolidate to fold a column's strays into the cards they belong to.
+
 </details>
 
 ## Contributing
 
-Bug reports, terminal presets, label sets and docs fixes are all welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it explains the setup (`npm test` runs 260+ tests in a few seconds) and what fits the project's scope. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+Bug reports, terminal presets, label sets and docs fixes are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It covers the setup (`npm test` runs about 300 tests in under 10 seconds) and what fits the project's scope. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Who made this
 
-I'm Gabe. I set up Claude for firms that bill clients, and I build my own tools with Claude Code every day. Zenboard is the board I run my own work on, opened up for anyone to use. More of how I work with Claude is at **[gabezen.com](https://gabezen.com)**.
+I'm Gabe. I set up Claude for firms that bill clients, and I build my own tools with Claude Code every day. Zenboard is the board I run my own work on. I write about how I work with Claude at **[gabezen.com](https://gabezen.com)**.
 
 ## License
 
 [MIT](LICENSE). The fonts (Inter, JetBrains Mono) are under the SIL Open Font License, and the icons are [Phosphor](https://phosphoricons.com) (MIT).
 
-<p align="center"><a href="https://gabezen.com"><img src="https://img.shields.io/badge/gabezen.com-1E2136?style=for-the-badge" alt="gabezen.com"></a></p>
+<p align="center"><a href="https://gabezen.com">gabezen.com</a></p>

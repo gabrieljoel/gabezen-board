@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The board from a shell: `zenboard <command>` (bin/zenboard.mjs runs this). Claude sessions change cards only through
-// this (.docs/board.md), so they follow the same rules as the board's buttons (lib/cards.mjs). It never builds the
+// this (docs/board.md), so they follow the same rules as the board's buttons (lib/cards.mjs). It never builds the
 // site: the server rebuilds when it sees a changed card.
 //
 //   new "<title>" [--body <text>|-] [--status <s>] [--waiting <text>] [--after YYYY-MM-DD]   prints the new slug
@@ -19,7 +19,7 @@
 //   which [--id <session id>]                         the card a session is on (this session's by default)
 //   label <slug> <label>                              sets a card's label by hand (data/labels.yaml)
 //   relabel                                           labels every card that has none, from its title
-//   sync-sessions [--dry-run]                         bring the board in line with this repo's Claude Code sessions (lib/sessions.mjs)
+//   sync-sessions [--dry-run]                         bring the board in line with Claude Code's sessions (lib/sessions.mjs)
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -55,7 +55,9 @@ function here() {
 const plans = () => (config.global ? [] : readPlans(repo, { cards: board.list(), today: localDay() }));
 
 function check() {
-  if (!opt.hook) return [...board.check().map((p) => ({ ...p, file: `.board/cards/${p.file}` })), ...plans().flatMap((p) => p.problems.map((problem) => ({ file: p.file, problem })))];
+  // A card's problem names its file as you'd open it: .board/cards/x.md in a repo, the full path on the global board
+  const cardFile = (name) => (config.global ? path.join(root, 'cards', name) : path.join('.board', 'cards', name));
+  if (!opt.hook) return [...board.check().map((p) => ({ ...p, file: cardFile(p.file) })), ...plans().flatMap((p) => p.problems.map((problem) => ({ file: p.file, problem })))];
   // A PostToolUse hook: only a card file this edit left behind
   const input = JSON.parse(readFileSync(0, 'utf8') || '{}');
   const file = path.resolve(input.tool_input?.file_path ?? '');
@@ -66,7 +68,7 @@ function check() {
   } catch {
     return [];
   }
-  return board.check(path.basename(file)).map((p) => ({ ...p, file: `.board/cards/${p.file}` }));
+  return board.check(path.basename(file)).map((p) => ({ ...p, file: cardFile(p.file) }));
 }
 
 try {
@@ -119,7 +121,7 @@ try {
     case 'open': {
       const args = terminalArgs(root, board.openCommand(rest[0], undefined, { fresh: opt.fresh }), board.projectOf(rest[0]));
       if (opt.print) console.log(JSON.stringify(args));
-      else launch(args);
+      else await launch(args);
       break;
     }
     case 'which': {

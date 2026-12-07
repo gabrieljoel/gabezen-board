@@ -39,4 +39,4 @@ labels:
     name: Code health
     tint: chrome
     words: [refactor, test, tests, cleanup, clean up, dead code, lint, audit, upgrade, dependency, dependencies, types, rename]
-other: { key: other, name: Other, tint: chrome, help: "None of the labels' words matched: add a word to a label in .board/data/labels.yaml, or set a card's with zenboard label" }
+other: { key: other, name: Other, tint: chrome, help: "None of the labels' words matched: add a word to a label in the board's data/labels.yaml, or set a card's with zenboard label" }

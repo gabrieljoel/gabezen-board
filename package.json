@@ -5,6 +5,19 @@
   "license": "MIT",
   "author": "Gabe (https://gabezen.com)",
   "homepage": "https://gabezen.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gabrieljoel/gabezen-board.git"
+  },
+  "bugs": "https://github.com/gabrieljoel/gabezen-board/issues",
+  "keywords": [
+    "claude-code",
+    "kanban",
+    "sessions",
+    "local-first",
+    "htmx",
+    "hugo"
+  ],
   "type": "module",
   "bin": {
     "zenboard": "bin/zenboard.mjs"
@@ -18,19 +31,20 @@
     "data",
     "assets",
     "plugin",
+    ".claude-plugin",
     ".board-template",
     "cli.mjs",
     "serve.mjs",
     "consolidate.md",
     "prioritize.md",
-    "docs"
+    "docs/*.md"
   ],
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "build:css": "sass --no-source-map --style=compressed --load-path=assets --silence-deprecation=import --silence-deprecation=global-builtin --silence-deprecation=color-functions assets/board.scss static/board.css",
-    "test": "node --test 'test/*.test.mjs'",
+    "test": "node --test test/*.test.mjs",
     "flow": "node test/flow.mjs",
     "mutants": "node test/mutants.mjs",
     "demo": "node scripts/demo.mjs"

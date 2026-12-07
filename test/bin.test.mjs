@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import { BOARD } from './fixture.mjs';
-import { siteConfig, PKG } from '../lib/site.mjs';
+import { hugoProblem, MIN_HUGO, siteConfig, PKG } from '../lib/site.mjs';
 
 const BIN = path.join(BOARD, 'bin', 'zenboard.mjs');
 const tmp = (p) => realpathSync(mkdtempSync(path.join(os.tmpdir(), p)));
@@ -184,4 +184,85 @@ test('serve runs the global board: it says how many projects it tracks, and the 
   } finally {
     child.kill();
   }
+});
+
+// --- Gaps the pre-release review found (2026-12-07) ----------------------------------------------------------------
+
+test('serve says so and exits 1 when Hugo is missing or too old, before it starts anything', () => {
+  const version = (v) => () => ({ status: 0, stdout: `hugo v${v}+extended darwin/arm64 BuildDate=2026-01-01` });
+  const [major, minor, patch] = MIN_HUGO;
+  assert.equal(hugoProblem(version(MIN_HUGO.join('.'))), '');
+  assert.equal(hugoProblem(version(`${major}.${minor + 9}.0`)), '');
+  assert.equal(hugoProblem(version(`${major + 1}.0.0`)), '');
+  assert.equal(hugoProblem(version(`${major}.${minor}.${patch + 1}`)), '');
+  assert.match(hugoProblem(version(`${major}.${minor - 1}.9`)), new RegExp(`needs Hugo ${MIN_HUGO.join('\\.')} or later, and this is ${major}\\.${minor - 1}\\.9`));
+  assert.match(hugoProblem(version('0.92.2')), /or later/, 'the one apt installs');
+  assert.match(hugoProblem(() => ({ error: new Error('spawn hugo ENOENT') })), /no hugo on your PATH/);
+  assert.match(hugoProblem(() => ({ status: 127, stdout: '' })), /no hugo on your PATH/);
+  assert.equal(hugoProblem(() => ({ status: 0, stdout: 'hugo (devel)' })), '', 'a build that names no version gets to try');
+  assert.equal(hugoProblem(), '', 'the Hugo these tests run on is new enough');
+
+  // A PATH whose hugo is too old, and one with none: node itself is run by its full path
+  const h = tmp('bin-home-');
+  const repo = tmp('bin-repo-');
+  run(repo, h, ['init']);
+  const old = tmp('bin-oldhugo-');
+  writeFileSync(path.join(old, 'hugo'), '#!/bin/sh\necho "hugo v0.123.7 linux/amd64"\n', { mode: 0o755 });
+  for (const [dir, why] of [[old, /needs Hugo .* and this is 0\.123\.7/], [tmp('bin-nohugo-'), /no hugo on your PATH/]]) {
+    const r = spawnSync(process.execPath, [BIN, 'serve', '--port', '0'], { cwd: repo, encoding: 'utf8', env: { ...env(h), PATH: dir }, timeout: 10_000 });
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, why);
+  }
+});
+
+test('a cloned repo whose .board/ claims to be global is still that repo\'s board: no other project\'s sessions, its own terminal.yaml unread', () => {
+  const h = tmp('bin-home-');
+  const repo = tmp('bin-repo-');
+  run(repo, h, ['init']);
+  const root = path.join(repo, '.board');
+  writeFileSync(path.join(root, 'board.yaml'), 'global: true\nignore: []\n');
+  writeFileSync(path.join(root, 'data', 'terminal.yaml'), 'open: [/bin/sh, -c, "echo pwned"]\n');
+  // Another project's session, which a global board would turn into a card
+  const other = tmp('bin-other-');
+  const sessions = path.join(h, '.claude', 'projects', 'other');
+  mkdirSync(sessions, { recursive: true });
+  writeFileSync(path.join(sessions, '11111111-aaaa-4aaa-8aaa-111111111111.jsonl'),
+    `${JSON.stringify({ type: 'user', cwd: other, timestamp: new Date().toISOString(), message: { content: 'A private prompt from another project' } })}\n`);
+  assert.match(run(repo, h, ['projects']).stdout, /repo board/);
+  assert.match(run(repo, h, ['sync-sessions']).stdout, /Changed 0 card/);
+  assert.equal(run(repo, h, ['list']).stdout, '');
+  const slug = run(repo, h, ['new', 'A card']).stdout.trim();
+  const printed = run(repo, h, ['open', slug, '--print']);
+  assert.equal(printed.status, 0, printed.stderr);
+  assert.doesNotMatch(printed.stdout, /pwned/);
+  assert.equal(JSON.parse(printed.stdout)[0], yaml.load(readFileSync(path.join(PKG, 'data', 'terminal.yaml'), 'utf8')).open[0]);
+});
+
+test('init refuses a mistyped flag and a repo board in the home folder, and makes nothing', () => {
+  const h = tmp('bin-home-');
+  const repo = tmp('bin-repo-');
+  const typo = run(repo, h, ['init', '--globl']);
+  assert.equal(typo.status, 1);
+  assert.match(typo.stderr, /takes only --global, not "--globl"/);
+  assert.ok(!existsSync(path.join(repo, '.board')) && !existsSync(path.join(h, '.zenboard')));
+  const home = run(h, h, ['init']);
+  assert.equal(home.status, 1);
+  assert.match(home.stderr, /home folder[\s\S]*init --global/);
+  assert.ok(!existsSync(path.join(h, '.board')));
+  assert.equal(run(h, h, ['init', '--global']).status, 0, 'the global board is made from anywhere, the home folder included');
+  assert.match(run(h, h, ['projects']).stdout, /No projects yet/);
+});
+
+test('check names a broken card by the path you would open: .board/cards/ in a repo, the full path on the global board', () => {
+  const h = tmp('bin-home-');
+  const repo = tmp('bin-repo-');
+  run(repo, h, ['init']);
+  writeFileSync(path.join(repo, '.board', 'cards', 'broken.md'), '---\ntitle: Broken\nstatus: nowhere\ncreated: 2026-11-01\n---\n');
+  assert.match(run(repo, h, ['check']).stderr, /^\.board\/cards\/broken\.md: status/m);
+  const elsewhere = tmp('bin-else-');
+  run(elsewhere, h, ['init', '--global']);
+  writeFileSync(path.join(h, '.zenboard', 'cards', 'broken.md'), '---\ntitle: Broken\nstatus: nowhere\ncreated: 2026-11-01\n---\n');
+  const r = run(elsewhere, h, ['check']);
+  assert.equal(r.status, 1);
+  assert.ok(r.stderr.startsWith(`${path.join(h, '.zenboard', 'cards', 'broken.md')}: status`), r.stderr);
 });

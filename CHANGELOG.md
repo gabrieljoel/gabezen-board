@@ -6,7 +6,7 @@ Every change worth knowing about, newest first. The format follows [Keep a Chang
 
 ## [0.1.0] - 2026-12-07
 
-The first public release, taken out of the board that runs gabezen.com's own work.
+The first public release, taken out of the board I run gabezen.com's own work on.
 
 ### Added
 
@@ -19,6 +19,17 @@ The first public release, taken out of the board that runs gabezen.com's own wor
 - **Plans.** Multi-session plans in `plans/`, each shown on the board and drawn as a page with its steps, open decisions and next step.
 - **Claude Code plugin.** The `card`, `handoff`, `board`, `prioritize` and `project-plan` skills, installable from this repo's marketplace.
 - **`npm run demo`.** A sample board to try Zenboard without touching your own sessions.
+
+### Security
+
+Found by a review before release and fixed in this version. [SECURITY.md](SECURITY.md) has the details.
+
+- A workflow file's `meta` is parsed as data. It was evaluated with `node:vm`, which a file in a cloned repo's `.claude/` could escape.
+- Open uses only session ids in Claude Code's format. A card file could put a shell command in its place.
+- Only `~/.zenboard` is the global board, and `terminal.yaml` is read only from your home folder. A cloned repo's board could claim to be global and bring its own terminal command.
+- Hugo reads only `cards/*.md` from a board, starts from an empty build folder, and runs with network, exec and environment access off.
+- `zenboard serve` checks for Hugo 0.162 or later and says what to install.
+- Open reports a terminal program that isn't installed. The unhandled error used to stop the server.
 
 [Unreleased]: https://github.com/gabrieljoel/gabezen-board/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/gabrieljoel/gabezen-board/releases/tag/v0.1.0
