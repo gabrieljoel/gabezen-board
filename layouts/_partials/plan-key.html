@@ -1,0 +1,15 @@
+{{- /* A card's plans (data/plans.json, from lib/plans.mjs), each as a key to its page (layouts/plans/single.html): its
+  status, a small dot per build step (done, next, to come), "waiting on you" when the page's Waiting on you box has
+  anything in it, and a mark when it has problems or flags. Takes the plans */ -}}
+{{- range . }}
+{{- $issues := (.problems | default slice) | append (.flags | default slice) }}
+{{- $steps := .steps | default slice }}
+{{- $nextID := "" }}{{ with .next }}{{ $nextID = .id }}{{ end }}
+<a class="plan-key" href="/plans/{{ .slug }}/" data-plan-status="{{ .status | default "none" }}" title="{{ .title }}{{ with $steps }}&#10;{{ len (where . "done" true) }} of {{ len . }} steps done{{ end }}{{ with .next }}&#10;Next: step {{ .id }}, {{ .name }}{{ end }}{{ range $issues }}&#10;· {{ . }}{{ end }}">
+  <span class="plan-word">Plan</span>
+  <span class="plan-status">{{ with .status }}{{ . | title }}{{ else }}No status{{ end }}</span>
+  {{- with $steps }}<span class="plan-dots" data-plan-progress="{{ len (where . "done" true) }}/{{ len . }}" aria-label="{{ len (where . "done" true) }} of {{ len . }} steps done">{{ range . }}<span data-dot="{{ if .done }}done{{ else if eq .id $nextID }}next{{ else }}todo{{ end }}"></span>{{ end }}</span>{{ end }}
+  {{- with .waiting }}<span class="plan-waiting-mark" data-plan-waiting-mark><span aria-hidden="true">⚠</span> waiting on you</span>{{ end }}
+  {{- with $issues }}<span class="warn" aria-label="{{ len . }} to look at">!</span>{{ end }}
+</a>
+{{- end }}

@@ -1,0 +1,67 @@
+{{- /* One card: its title, why Prioritize ranked it, what it waits on, its notes and sessions, and the moves its column
+  offers (data/flow.yaml). Takes dict page, col, why, drop, star */ -}}
+{{- $p := .page -}}
+{{- $slug := $p.File.ContentBaseName -}}
+{{- $status := $p.Params.status -}}
+{{- $ready := and $p.Params.after (not (now.Before (time.AsTime $p.Params.after))) -}}
+{{- $sessions := $p.Params.sessions | default slice -}}
+{{- $label := index (where (hugo.Data.labels.labels | append hugo.Data.labels.other) "key" $p.Params.label) 0 -}}
+{{- /* What the search box reads: the title and what it waits on (static/board.js folds case and accents). Labels
+  are left out: the chips filter by label */ -}}
+{{- $project := cond (isset $p.Params "project") (path.Base ($p.Params.project | default "")) "" -}}
+{{- $search := lower (delimit (slice $p.Title ($p.Params.waiting | default "") $project) " ") -}}
+{{- /* Its plans in plans/ (lib/plans.mjs, through a merge to the card that kept it): the Plans chip's kind */ -}}
+{{- $plans := where ((hugo.Data.plans | default dict).plans | default slice) "card_slug" $slug -}}
+<article class="card" id="card-{{ $slug }}" data-slug="{{ $slug }}" data-status="{{ $status }}" data-kind="{{ if $plans }}plan{{ else }}card{{ end }}"{{ with $p.Params.label }} data-label="{{ . }}"{{ end }} data-search="{{ $search }}"{{ if .overflow }} data-overflow=""{{ end }} style="view-transition-name: card-{{ $slug }}"{{ if .star }} data-star=""{{ end }}{{ if .drop }} data-drop=""{{ end }}{{ if $ready }} data-ready=""{{ end }}>
+  {{- if .star }}<span class="next-tab">★ Do next</span>{{ end }}
+  {{- with $label }}<span class="chip label-chip" data-label="{{ .key }}" data-tint="{{ .tint }}" title="{{ .help }}">{{ .name }}</span>{{ end }}
+  {{- with $project }}<span class="chip project-chip" title="{{ $p.Params.project }}. Search its name to see only its cards">{{ . }}</span>{{ end }}
+  <h3>{{ $p.Title }}</h3>
+  {{- with $plans }}{{ partial "plan-key.html" . }}{{ end }}
+  {{- with .why }}<p class="why">{{ . }}</p>{{ end }}
+  {{- with .drop }}<p class="drop"><span class="label">Drop?</span>{{ . }}</p>{{ end }}
+  {{- with $p.Params.waiting }}<p class="waiting">{{ with $p.Params.after }}{{ if $ready }}<span class="chip chip-ready" title="Its date has come: it can go back to Doing">Ready since {{ time.Format "Jan 2" . }}</span>{{ else }}<span class="chip chip-wait" title="It waits until this date">Not before {{ time.Format "Jan 2" . }}</span>{{ end }}{{ end }}Waiting on {{ . }}</p>{{ end }}
+  {{- if or $p.Content $sessions }}
+  <details>
+    <summary title="The card's notes{{ if $sessions }} and the Claude sessions that worked on it{{ end }}">{{ with len $sessions }}Notes and {{ . }} Claude session{{ if ne . 1 }}s{{ end }}{{ else }}Notes{{ end }}</summary>
+    <div class="notes" hx-disable>{{ $p.Content }}</div>
+    {{- with $sessions }}
+    <ul class="sessions">
+      {{- range . }}
+      <li><span class="muted">{{ .date }}</span> {{ .note }} <button class="link" title="Resume this session in a new terminal window, in {{ with $project }}{{ . }}{{ else }}this repo{{ end }}" hx-post="/cards/{{ $slug }}/open?session={{ .id }}">Open</button> · <button type="button" class="link" title="Copies claude --resume {{ .id }}. Paste it in a terminal to reopen this session" data-copy="claude --resume {{ .id }}">Copy resume command</button></li>
+      {{- end }}
+    </ul>
+    {{- end }}
+  </details>
+  {{- end }}
+  <div class="moves">
+    <button class="btn btn-secondary btn-sm open-key" title="Opens a terminal window in this repo with Claude Code: resumes this card's latest session, or starts one with /card" hx-post="/cards/{{ $slug }}/open">Open in Claude Code</button>
+    {{- with $sessions }}
+    <button class="btn btn-secondary btn-sm" title="Opens a terminal window in this repo with a new Claude Code session on this card (/card), which reads its latest handoff, instead of resuming the old one" hx-post="/cards/{{ $slug }}/open?fresh">Start fresh</button>
+    {{- end }}
+    {{- range .col.moves }}
+      {{- if .ask }}
+      <details class="ask">
+        <summary class="btn btn-secondary btn-sm" title="{{ .help }}" data-move="{{ .to }}">{{ .label }}</summary>
+        <form hx-post="/cards/{{ $slug }}/move?to={{ .to }}">
+          <input class="field" name="waiting" required placeholder="{{ .ask }}" aria-label="{{ .ask }}">
+          <input class="field" name="after" type="date" aria-label="Not before">
+          <button class="btn btn-secondary btn-sm">Save</button>
+        </form>
+      </details>
+      {{- else }}
+      <button class="btn btn-secondary btn-sm" title="{{ .help }}" hx-post="/cards/{{ $slug }}/move?to={{ .to }}" data-move="{{ .to }}">{{ .label }}</button>
+      {{- end }}
+    {{- end }}
+    {{- if not (in hugo.Data.flow.closed $status) }}
+      <details class="ask merge-into">
+        <summary class="btn btn-ghost btn-sm" data-merge-into title="Fold this card into another: that card takes its sessions and notes, and this one is hidden (kept in git)">Merge into…</summary>
+        <form hx-post="/cards/{{ $slug }}/merge-into">
+          <input class="field" name="target" list="card-list" required autocomplete="off" placeholder="Start typing a card" aria-label="The card to merge into">
+          <button class="btn btn-secondary btn-sm">Merge</button>
+        </form>
+      </details>
+      <button type="button" class="link" title='Copies claude "/card {{ $slug }}". Paste it in a terminal to start a Claude session on this card' data-copy='claude "/card {{ $slug }}"'>Copy start command</button>
+    {{- end }}
+  </div>
+</article>

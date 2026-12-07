@@ -1,0 +1,43 @@
+# The labels the tests are written against (a fixed set, so changing the shipped data/labels.yaml never breaks a test).
+# What each card is about, set automatically when the card is made (lib/cards.mjs), and each tool's group on the tools
+# page (lib/tools.mjs, from its name and what it does): the label below with the most words that start a word in the
+# text wins, the first on a tie (accents and case don't matter), and text nothing matches gets `other`.
+# `npm run --silent card -- label <slug> <key>` sets a card's by hand. The groups came from the board's first 202
+# cards (2026-11-14); add words here, never in code. `tint` is the site's kind tint the chip wears (_tokens.scss), `help` its hover text
+labels:
+  - key: marketing
+    help: "Selling off the site: LinkedIn, Fiverr, outreach, videos"
+    name: LinkedIn, Fiverr & video
+    tint: blue
+    words: [linkedin, fiverr, narrated, rendered video, connectors video, video marketing, heyreach, outreach, slides, banner, indie hackers, creator, profile, headline, pitch, mascot]
+  - key: offers
+    help: "The offers and selling them: the free hand-off, pricing, the funnel, /jobs/, clients"
+    name: Offers & sales
+    tint: amber
+    words: [offer, hand-off, handoff one job, funnel, pricing, price, payment, client, clutch, jobs, law, guarantee, trademark, testimonial, coaching, company brain, positioning, release care, setup offer, setup instructions, find prompt, open in claude, partner, installed, intro pack, rate]
+  - key: content
+    help: "Blog posts, keywords, Search Console, the guide"
+    name: Posts & SEO
+    tint: green
+    words: [blog, post, article, seo, geo, keyword, longtail, long-tail, search console, search query, backlink, sitemap, google, llm, guide's, code guide, guide rewrite, cheatsheet, claude 101, transcript, elements of style, directories, ideas, new post, new page, scout]
+  - key: research
+    help: "Facts, research, competitor comparisons, rechecks"
+    name: Research & facts
+    tint: violet
+    words: [fact, research, recheck, competitor, comparison, compare, comparing, alternatives, survey, analyst, review of, privilege, claims]
+  - key: design
+    help: "How the site looks and reads: pages, heroes, layout, the brand"
+    name: Site & design
+    tint: teal
+    words: [design, diseño, hero, page, landing, layout, ui, mobile, phones, color, logo, brand, visual, redesign, try, nav, navigation, dock, image, retro, styling, clutter, contrast, accessible, font, copy, /bio, /hola, homepage, screenshot, 375px, safari, demo, colorist]
+  - key: tooling
+    help: "How the work gets done: Claude Code, skills, workflows, docs, commits, this board"
+    name: Tooling
+    tint: chrome
+    words: [claude code, workflow, skill, docs, code, commit, javascript, hugo, dev server, obsidian, kanban, mcp, memories, session, resume, architecture, merge, pull request, netlify, email, screen, display, apps, analytics, plugin, chrome, desktop app, bot]
+  - key: health
+    help: "Keeping the code and docs sound: dead code, refactors, audits, lints"
+    name: Code health
+    tint: chrome
+    words: [dead code, dead-code, refactor, refactoring, audit, lint, cleanup, mutants, duplication, sweep]
+other: { key: other, name: Other, tint: chrome, help: "None of the labels' words matched: add a word to a label in data/labels.yaml, or set a card's with npm run card -- label" }

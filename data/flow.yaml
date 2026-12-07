@@ -1,0 +1,49 @@
+# The board's columns, in page order, and the moves each card's buttons offer. The one home for them: the layouts draw
+# columns and buttons from here, and lib/cards.mjs refuses any move a column doesn't list. `sort` is rank (the last
+# Prioritize order, then unranked newest first), after (soonest date first, no date last) or done (newest first).
+# `shown` cuts a column to the first few. `help` is the caption under a column and the
+# hover text on a key: every key says what it does in plain words. A move with `ask` needs that text, which the card keeps as
+# its `waiting:`. A status in `hidden` is kept on disk and never drawn; Prioritize skips the `closed` ones
+columns:
+  - status: idea
+    label: Ideas
+    help: Not planned yet. Anything worth keeping.
+    sort: rank
+    moves:
+      - { to: next, label: "Plan it", help: "Move to Next: it's in line for after what's in Doing" }
+      - { to: doing, label: "Move to Doing", help: "Move to Doing: you're working on it now" }
+      - { to: dropped, label: Drop, help: "Hide it from the board. The card stays in git, so nothing is lost" }
+  - status: next
+    label: Next
+    help: In line, to start once Doing has room.
+    sort: rank
+    moves:
+      - { to: doing, label: "Move to Doing", help: "Move to Doing: you're working on it now" }
+      - { to: idea, label: "Back to Ideas", help: "Not planned after all: back to Ideas" }
+      - { to: dropped, label: Drop, help: "Hide it from the board. The card stays in git, so nothing is lost" }
+  - status: doing
+    label: Doing
+    help: Being worked on now. A card whose Claude session was used in the last day lands here on its own.
+    sort: rank
+    moves:
+      - { to: done, label: "Mark done", help: "Finished: move to Done" }
+      - { to: waiting, label: "Waiting on…", ask: "Waiting on…", help: "Blocked: say on what or whom, and if it waits until a date" }
+      - { to: next, label: "Pause", help: "Stop for now: back to Next, which frees a place in Doing" }
+      - { to: dropped, label: Drop, help: "Hide it from the board. The card stays in git, so nothing is lost" }
+  - status: waiting
+    label: Waiting
+    help: Blocked on someone, a decision or a date.
+    sort: after
+    moves:
+      - { to: doing, label: "Unblocked", help: "What it waited on came through: back to Doing" }
+      - { to: next, label: "Back to Next", help: "Still worth doing, not now: back to Next" }
+      - { to: dropped, label: Drop, help: "Hide it from the board. The card stays in git, so nothing is lost" }
+  - status: done
+    label: Done
+    help: Finished.
+    sort: done
+    shown: 10
+    moves:
+      - { to: doing, label: Reopen, help: "Not finished after all: back to Doing" }
+hidden: [dropped, merged]
+closed: [done, dropped, merged]

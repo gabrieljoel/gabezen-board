@@ -1,0 +1,9 @@
+{{- /* An agent key's hover card (layouts/_partials/step.html); spans only, since it sits inside the key's link */ -}}
+<span class="flow-tip" role="tooltip">
+  <span class="flow-tip-head"><code>{{ .label }}</code>{{ if .many }} <span class="muted">one agent per item, side by side</span>{{ end }}</span>
+  {{- with .about }}<span class="flow-tip-row"><span class="label">The {{ $.agent_type }} agent</span>{{ . }}</span>{{ end }}
+  {{- with .brief }}<span class="flow-tip-row"><span class="label">Told</span>{{ . }}</span>{{ end }}
+  {{- with .returns }}<span class="flow-tip-row"><span class="label">Hands back</span>{{ range $i, $r := . }}{{ if $i }} {{ end }}<code>{{ $r }}</code>{{ end }}</span>{{ end }}
+  {{- if not (or .about .brief .returns) }}<span class="flow-tip-row muted">Its prompt is built elsewhere in the file.</span>{{ end }}
+</span>
+{{- /**/ -}}

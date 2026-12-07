@@ -1,0 +1,246 @@
+// =============================================================================
+// Design tokens: the ONLY file with raw colors and sizes (see DESIGN.md)
+// =============================================================================
+// Colors are comma RGB triplets so any rule can set alpha: rgba(var(--color-ink), 0.5).
+// tailwind.config.js reads these same variables, so a value is never defined twice.
+// Stylelint (npm run design:lint) rejects hex, rgb() literals and literal font sizes
+// everywhere else.
+
+// Aliases that point at the desktop tokens. Custom properties resolve where they're declared, so the
+// night scope below repeats them: both include this
+@mixin desktop-aliases {
+  --color-brand-bg:       var(--color-desktop);
+  --color-brand-deep:     var(--color-desktop-band);
+  --color-brand-darker:   var(--color-desktop-deep);
+  --color-content:        var(--color-on-desktop);
+  --color-content-muted:  var(--color-on-desktop-muted);
+  --color-content-dim:    var(--color-on-desktop-dim);
+  --color-content-subtle: var(--color-on-desktop-subtle);
+}
+
+:root {
+  // ---------------------------------------------------------------------------
+  // Desktop: what the windows sit on. DESIGN.md "Night above, day below": warm paper on the selling pages;
+  // the navy night is a scope further down (.night: the nav, the footer, a post picture's night stage, the play pages)
+  // ---------------------------------------------------------------------------
+  --color-desktop:        246, 243, 236;  // #F6F3EC page background
+  --color-desktop-deep:   236, 232, 222;  // #ECE8DE darker wells on the page
+  --color-desktop-band:   240, 236, 227;  // #F0ECE3 deeper paper for wells (bands are lavender, .section-band)
+  --color-desktop-raised: 221, 216, 203;  // #DDD8CB raised edges on the page (band borders, wells)
+
+  // The night's navy and its text, fixed (not flipped by .night): for night surfaces on the day page
+  --color-night:      30, 33, 54;     // #1E2136 the night where .night doesn't flip it (the browser bar)
+  --color-night-text: 245, 246, 250;  // #F5F6FA 14.7:1 on it
+
+  // Text on the desktop
+  --color-on-desktop:        15, 16, 34;    // #0F1022 17:1 on desktop
+  --color-on-desktop-muted:  50, 53, 80;    // #323550 11:1
+  --color-on-desktop-dim:    76, 80, 110;   // #4C506E 7:1
+  --color-on-desktop-subtle: 84, 89, 120;   // #545978 6:1
+
+  // ---------------------------------------------------------------------------
+  // Paper: inside windows
+  // ---------------------------------------------------------------------------
+  --color-paper:     247, 247, 251;  // #F7F7FB window body
+  --color-field:     255, 255, 255;  // #FFFFFF inset fields, open FAQ row
+  --color-face:      230, 231, 241;  // #E6E7F1 raised face, table heads
+  --color-face-deep: 222, 224, 238;  // #DEE0EE pressed face
+  --color-hairline:  220, 222, 235;  // #DCDEEB 1px dividers inside windows
+  --color-ink:       15, 16, 34;     // #0F1022 outlines, hard shadows, text on pink/lavender
+  --color-text:       38, 41, 64;    // #262940 body text on paper (13:1)
+  --color-text-muted: 58, 62, 92;    // #3A3E5C secondary text on paper (9.8:1)
+  --color-text-dim:   84, 89, 120;   // #545978 meta text on paper (6.5:1)
+  --color-label:      94, 99, 134;   // #5E6386 small-caps labels (5.6:1 on paper)
+
+  // ---------------------------------------------------------------------------
+  // Chrome, action, highlight
+  // ---------------------------------------------------------------------------
+  --color-chrome:          196, 200, 232;  // #C4C8E8 lavender title bars, secondary buttons
+  --color-chrome-dim:      150, 155, 195;  // #969BC3 quiet lavender lines and glows
+  --color-chrome-inactive: 228, 229, 238;  // #E4E5EE inactive title bar
+  --color-pink:            255, 174, 250;  // #FFAEFA primary action FILL only
+  --color-magenta:         168, 36, 127;   // #A8247F pink TEXT on paper (6.1:1)
+  --color-magenta-deep:    140, 24, 104;   // #8C1868 pink text on a lavender band (5.2:1; magenta is 4:1 there)
+
+  // Purple moment: the faint wash at the top of the light pages (.background-linear-gradient) and the /company-brain/ glow
+  --color-purple:        132, 57, 155;   // #84399B
+
+  // Status
+  // The kind colors (palette C, DESIGN.md "Night is quiet, day is in color"): one family at one lightness, so no key shouts.
+  // Blue See It Work, amber Work With Me, green Free Tools, violet What I've Learned; ink on each is 6:1 or better
+  --color-green:      104, 198, 133;  // #68C685 Free Tools; status fill
+  --color-green-text: 31, 122, 53;    // #1F7A35 status text on paper (5:1)
+  --color-red:        237, 159, 156;  // #ED9F9C errors only: the alert band, the cost bar
+  --color-red-text:   180, 40, 40;    // #B42828 status text on paper (6:1)
+  --color-amber:      251, 191, 69;   // #FBBF45 Work With Me
+  --color-violet:     156, 134, 214;  // #9C86D6 What I've Learned (deep enough to part from lavender, and from blue for color-blind eyes)
+  // Status hues of their own, so no kind color also means trouble (red is the error, below)
+  --color-caution:    244, 162, 97;   // #F4A261 the warning stripe only
+
+  // Tints: the kind colors at 40% on the card, solid (never alpha), for supporting keys and section strips. Ink 12:1+
+  --color-amber-tint:  251, 226, 175;  // #FBE2AF
+  --color-blue-tint:   209, 222, 239;  // #D1DEEF
+  --color-green-tint:  192, 229, 201;  // #C0E5C9
+  --color-violet-tint: 213, 204, 233;  // #D5CCE9 on paper only (it's near lavender)
+  --color-teal-tint:   194, 227, 224;  // #C2E3E0
+  --color-chrome-tint: 227, 229, 244;  // #E3E5F4
+  --color-orange:     212, 136, 78;   // #D4884E a Claude window's selected item, and the guide's pixel sprites (not a kind color)
+  // Claude's own look, for /try/ and any .claude-look window (remapped in components/_claude-window.scss)
+  --color-claude-bg:          250, 249, 245;  // #FAF9F5 the conversation
+  --color-claude-side:        240, 238, 230;  // #F0EEE6 sidebar, your message
+  --color-claude-raised:      232, 230, 220;  // #E8E6DC the selected item
+  --color-claude-hairline:    222, 219, 207;  // #DEDBCF 1px dividers
+  --color-claude-text:        61, 61, 58;     // #3D3D3A running text
+  --color-claude-dim:         94, 93, 89;     // #5E5D59 meta text (5.3:1 on the selected item)
+  --color-claude-accent-text: 158, 72, 44;    // #9E482C coral text and links (5.9:1 on the conversation)
+  --color-light-red:    255, 95, 87;    // #FF5F57 a Claude window's traffic lights
+  --color-light-yellow: 254, 188, 46;   // #FEBC2E
+  --color-light-green:  40, 200, 64;    // #28C840
+  --color-blue:       145, 181, 229;  // #91B5E5 See It Work
+  --color-teal:       109, 192, 190;  // #6DC0BE job groups only
+
+  // Claude's coral: its mark in a Claude window, and the selection color in Claude's own look (_claude-window.scss)
+  --color-tech-claude:         217, 119, 87;   // #D97757
+
+  // Guest brands on /hola/<company>/ application pages (small touches only, never a surface)
+  --color-wallapop:        19, 193, 172;   // #13C1AC Wallapop teal (ink text on it, 9:1)
+  --color-wallapop-blue:   63, 94, 235;    // #3F5EEB the mascot
+  --color-wallapop-indigo: 83, 82, 214;    // #5352D6 the mascot's shade
+
+  // Assistant balloon: the classic Office Assistant / Windows tooltip yellow (the brain's balloons, the footer's status card)
+  --color-balloon:    255, 255, 225;  // #FFFFE1
+
+  // Polaroid: caption ink and the yellowed cream frame (a 4-stop gradient)
+  --color-polaroid-ink:     107, 92, 74;    // #6B5C4A
+  --color-polaroid-paper-1: 245, 240, 230;  // #F5F0E6
+  --color-polaroid-paper-2: 237, 229, 213;  // #EDE5D5
+  --color-polaroid-paper-3: 232, 221, 200;  // #E8DDC8
+  --color-polaroid-paper-4: 240, 233, 218;  // #F0E9DA
+  --color-polaroid-stain:   170, 135, 70;   // #AA8746 coffee ring and age yellowing (low alpha)
+
+
+  // Guide (Claude Code guide pages keep their parchment wizard look)
+  --color-guide-parchment:      245, 213, 160;  // #F5D5A0
+  --color-guide-parchment-edge: 212, 176, 128;  // #D4B080
+  --color-guide-ink:            13, 8, 32;      // #0D0820
+  --color-guide-gold:           255, 213, 79;   // #FFD54F
+  --color-guide-violet:         61, 52, 128;    // #3D3480
+
+  // 404 only: the Blue Screen of Death joke (a game palette, nowhere else)
+  --color-bsod-blue: 0, 0, 170;      // #0000AA background and header text
+  --color-bsod-grey: 170, 170, 170;  // #AAAAAA header chip and cursor
+
+  // ---------------------------------------------------------------------------
+  // Context tokens: flip on paper surfaces (paper-context in components/_mixins.scss)
+  // ---------------------------------------------------------------------------
+  // Day values here; .night below swaps in the night ones
+  --color-pink-text:     var(--color-magenta);    // pink on night, magenta on day and paper
+  --color-strong-text:   var(--color-ink);        // white on night, ink on day, text on paper
+  --color-lavender-text: var(--color-text-muted); // chrome on night
+  --color-ghost-edge:    var(--color-text-dim);   // ghost button edge (3:1+)
+
+  // ---------------------------------------------------------------------------
+  // Deprecated aliases (remove as pages migrate, see DESIGN.md)
+  // ---------------------------------------------------------------------------
+  @include desktop-aliases;
+  --color-accent-pink:    var(--color-magenta);  // pink on night
+  --color-accent-purple:  var(--color-chrome-dim);  // was purple; purple keeps to its two washes (see --color-purple)
+  --color-lavender:       var(--color-text-muted);  // chrome on night
+
+  // ---------------------------------------------------------------------------
+  // Font families (tailwind.config.js fontFamily reads these)
+  // ---------------------------------------------------------------------------
+  --font-display: Inter, "Avenir Next", "Helvetica Neue", "Arial Black", sans-serif;
+  --font-body:    Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono:    "JetBrains Mono", "Courier New", Courier, monospace;  // terminal text and code
+  --font-claude:  Georgia, "Times New Roman", serif;  // the nearest system serif to Claude's, for its greeting and replies in Claude's own look
+
+  // ---------------------------------------------------------------------------
+  // Type scale: seven steps. Reading text never below --text-small.
+  // ---------------------------------------------------------------------------
+  --text-label:   0.8125rem;                                // 13px small caps labels only
+  --text-small:   0.9375rem;                                // 15px captions, fine print
+  --text-body:    1.0625rem;                                // 17px body
+  --text-lead:    1.25rem;                                  // 20px intros, lead paragraphs
+  --text-h3:      1.5rem;                                   // 24px card titles
+  --text-h2:      clamp(2rem, 1.4rem + 1.8vw, 2.75rem);    // 32 to 44px section titles (Inter; DESIGN.md)
+  --text-display: clamp(2.5rem, 1.5rem + 3.5vw, 4rem);      // 40 to 64px page titles
+  --text-display-pitch: clamp(1.875rem, 2.78vw, 2.5rem); // 30 to 40px a whole sentence as a page title (ui/section-title pitch), at every width
+  --text-display-label: clamp(2.25rem, 1.4rem + 2.2vw, 3rem); // 36 to 48px the homepage h1 on its white label: always a step above the h2 labels under it
+  --text-prose-h2: clamp(1.75rem, 1.25rem + 1vw, 2rem);    // 28 to 32px headings inside long-form articles
+  --measure-prose: 36rem;                                    // long-form reading column, ~65 characters at 17px
+  --text-glyph:   0.625rem;                                 // window control glyphs (_ □ ×), never words
+  --text-code:    0.9em;                                    // inline code, relative to its text
+  --text-icon:    2.5rem;                                   // emoji/glyph file icons, never words
+
+  --leading-tight: 1.05;
+  --leading-heading: 1.15;
+  --leading-snug: 1.35;
+  --leading-body: 1.6;
+
+  // ---------------------------------------------------------------------------
+  // Shape, depth, motion
+  // ---------------------------------------------------------------------------
+  --border-window: 2px;        // window and button edge
+  --radius-window: 3px;
+  --radius-keycap: 6px;      // keycaps (ui/keycap): a touch rounder than a window, like a real key
+  --radius-balloon: 12px;    // assistant speech balloon only
+  --radius-claude: 18px;     // Claude's reply box
+  --radius-claude-item: 8px; // Claude's sidebar items, list rows and chips
+  --shadow-window: 4px;        // solid offset shadow (6px before the 2026-11 redesign; the play zone keeps it)
+  --shadow-window-inactive: 3px;
+  --shadow-button: 2px;
+  --titlebar-height: 2rem;
+  --pinstripe-band: 13px;      // height of the pinstripe strip in the title bar
+  --dot-grid: 8px;             // desktop dot pattern pitch (the play zone at night)
+  --dot-grid-paper: 12px;      // the day paper's dot grid pitch (DESIGN.md "Tokens by role")
+  --dock-clearance: 6rem;      // bottom padding so the fixed dock never covers content
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-press: 80ms;
+  --duration-fast: 200ms;
+  --duration-normal: 400ms;
+  --duration-slow: 600ms;
+  --duration-slower: 800ms;
+  --demo-hold: 7s;             // a self-playing demo holds each answer this long (in seconds; demo.js reads it)
+}
+
+// The night (DESIGN.md "Night above, day below"): the navy desktop, scoped. The nav and the footer
+// carry .night, and the play pages (zone: play) stay night throughout. Aliases that point at other tokens
+// resolve where they're declared, so every one of them repeats here.
+.night,
+body.zone-play {
+  --color-desktop:        30, 33, 54;    // #1E2136
+  --color-desktop-deep:   22, 24, 40;    // #161828
+  --color-desktop-band:   38, 42, 66;    // #262A42
+  --color-desktop-raised: 52, 57, 88;    // #343958
+  --color-on-desktop:        245, 246, 250;  // #F5F6FA 14.7:1 on desktop
+  --color-on-desktop-muted:  200, 206, 228;  // #C8CEE4 10.1:1
+  --color-on-desktop-dim:    161, 169, 200;  // #A1A9C8 6.8:1
+  --color-on-desktop-subtle: 150, 157, 191;  // #969DBF 5.9:1
+  --color-pink-text:     var(--color-pink);
+  --color-strong-text:   255, 255, 255;
+  --color-lavender-text: var(--color-chrome);
+  --color-ghost-edge:    var(--color-on-desktop-dim);
+  @include desktop-aliases;
+  --color-accent-pink:    var(--color-pink);
+  --color-lavender:       var(--color-chrome);
+}
+
+// The selling pages' paper is a hair warmer, so cards and the warm desk read as one material
+body:not(.zone-play) { --color-paper: 251, 250, 246; }  // #FBFAF6
+
+// The play pages (zone: play, DESIGN.md) keep the Mondwest title size: the pixel font reads smaller than Inter
+body.zone-play {
+  // The play pages keep the colors they were drawn in (palette C tuned these for the selling pages)
+  --color-green: 107, 203, 119;  // #6BCB77
+  --color-red:   232, 138, 138;  // #E88A8A
+  --color-amber: 255, 179, 71;   // #FFB347
+  --color-blue:  89, 152, 217;   // #5998D9
+  --color-teal:  74, 157, 155;   // #4A9D9B
+  --text-h2: clamp(2.5rem, 1.5rem + 3vw, 3.5rem);  // 40 to 56px
+  --shadow-window: 6px;
+  --shadow-window-inactive: 4px;
+  --shadow-button: 3px;
+}

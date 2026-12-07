@@ -1,0 +1,131 @@
+// =============================================================================
+// Shared Sass helpers (no output). Imported by styles.scss right after the tokens.
+// =============================================================================
+
+// The Win95 hourglass, for "busy" states (/try/ while the brain reads, /setup/ while the plan installs)
+$cursor-hourglass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect x='1' y='0' width='6' height='1' fill='%231E1B3A'/%3E%3Crect x='1' y='7' width='6' height='1' fill='%231E1B3A'/%3E%3Crect x='1' y='1' width='6' height='1' fill='%231E1B3A'/%3E%3Crect x='2' y='1' width='4' height='1' fill='%23FFAEFA'/%3E%3Crect x='2' y='2' width='4' height='1' fill='%231E1B3A'/%3E%3Crect x='3' y='2' width='2' height='1' fill='%23FFAEFA'/%3E%3Crect x='3' y='3' width='2' height='2' fill='%231E1B3A'/%3E%3Crect x='2' y='5' width='4' height='1' fill='%231E1B3A'/%3E%3Crect x='3' y='5' width='2' height='1' fill='%23F5F6FA'/%3E%3Crect x='1' y='6' width='6' height='1' fill='%231E1B3A'/%3E%3Crect x='2' y='6' width='4' height='1' fill='%23FFAEFA'/%3E%3C/svg%3E") 12 12, progress;
+
+// The segmented Win95 progress-bar fill
+@mixin w95-progress-fill($color: rgba(var(--color-pink), 1), $block: 0.5rem) {
+  background: repeating-linear-gradient(90deg, $color 0 $block, transparent $block calc(#{$block} + 0.125rem));
+}
+
+// Context flip: deprecated text/surface tokens read dark-on-paper on any paper surface
+// (windows, insets, the dock, tooltips). Canonical tokens (--color-chrome, --color-pink, --color-ink...) never flip.
+@mixin paper-context {
+  --color-content: var(--color-text);
+  --color-content-muted: var(--color-text-muted);
+  --color-content-dim: var(--color-text-dim);
+  --color-content-subtle: var(--color-text-dim);
+  --color-brand-darker: var(--color-field);
+  --color-brand-bg: var(--color-face);
+  --color-brand-deep: var(--color-face-deep);
+  --color-accent-purple: var(--color-chrome-dim);
+  --color-lavender: var(--color-chrome-dim);
+  --color-pink-text: var(--color-magenta);
+  --color-strong-text: var(--color-text);
+  --color-lavender-text: var(--color-text-muted);
+  --color-ghost-edge: var(--color-text-dim);
+}
+
+// A side pane inside a window: on top with a hairline under it on phones, beside the content
+// with a hairline to its right from md up (/setup/'s side panel, ui/explorer's tree)
+@mixin side-pane {
+  border-bottom: 1px solid rgba(var(--color-hairline), 1);
+
+  @media (min-width: 768px) {
+    border-bottom: 0;
+    border-right: 1px solid rgba(var(--color-hairline), 1);
+  }
+}
+
+// The window surface: paper, ink edge, solid offset shadow. For panels that aren't a ui/window
+// (the nav dropdowns) but should read as one.
+@mixin window-panel($shadow: var(--shadow-window)) {
+  @include paper-context;
+
+  color: rgba(var(--color-text), 1);
+  background: rgba(var(--color-paper), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  border-radius: var(--radius-window);
+  box-shadow: $shadow $shadow 0 rgba(var(--color-ink), 1);
+}
+
+// A white card with an ink edge and hard shadow that presses in like a button
+// (the demo's draft file on the homepage, chapter cards on /guide/, the /jobs/ cards and the job-picker keys)
+@mixin pressable-card {
+  background: rgba(var(--color-field), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  border-radius: var(--radius-window);
+  box-shadow: var(--shadow-button) var(--shadow-button) 0 rgba(var(--color-ink), 1);
+  transition: transform var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+
+  &:active { transform: translate(var(--shadow-button), var(--shadow-button)); box-shadow: none; }
+  &:focus-visible { outline: 2px solid rgba(var(--color-magenta), 1); outline-offset: 2px; }
+}
+
+// Claude's own look (colors in components/_claude-window.scss): a quiet, rounded source chip, one color
+@mixin claude-chip {
+  color: rgba(var(--color-text), 1);
+  background: rgba(var(--color-field), 1);
+  border-color: rgba(var(--color-hairline), 1);
+  border-radius: var(--radius-claude-item);
+
+  &:hover { background: rgba(var(--color-face), 1); }
+
+  .demo-folder,
+  .demo-folder::before { background: rgba(var(--color-text-dim), 1); }
+}
+
+// Claude's own look: the soft, rounded reply box
+@mixin claude-reply-box {
+  border: 1px solid rgba(var(--color-hairline), 1);
+  border-radius: var(--radius-claude);
+  box-shadow: 0 0.25rem 1.25rem rgba(var(--color-ink), 0.06);
+}
+
+// A small paper label with the ink edge and a 2px hard shadow (/company-brain/'s hero chips, ui/jump-nav)
+@mixin paper-chip {
+  font-size: var(--text-small);
+  font-weight: 700;
+  color: rgba(var(--color-text), 1);
+  background: rgba(var(--color-paper), 1);
+  border: 1px solid rgba(var(--color-ink), 1);
+  box-shadow: 2px 2px 0 rgba(var(--color-ink), 1);
+}
+
+// The white folder-tab label a title sits on by day: a section h2 (_section.scss) and the homepage h1 (_effects.scss).
+// Inline with each line cloned, so a title that wraps becomes snug labels stacked, never one box as wide as the column
+@mixin folder-label {
+  padding: 0.05em 0.35em 0.1em;
+  color: rgba(var(--color-ink), 1);
+  background: rgba(var(--color-field), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  box-shadow: var(--shadow-window) var(--shadow-window) 0 rgba(var(--color-ink), 1);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+// The Inter heading: card titles, prose headings, step titles, any title over 8 words.
+// PP Mondwest is the accent for short titles and stamps only (DESIGN.md "Mondwest is a stamp").
+@mixin heading-sans {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+// The keyboard focus ring: buttons, tabs, nav keys and rows. pink-text is pink on the desktop and magenta
+// on paper (paper-context), so the ring keeps 3:1 on both
+@mixin focus-ring {
+  outline: 2px solid rgba(var(--color-pink-text), 1);
+  outline-offset: 3px;
+}
+
+// Small caps label (13px is allowed only for these): .label-caps and the nav panels' dividers
+@mixin label-caps {
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: var(--leading-snug);
+  text-transform: uppercase;
+}

@@ -1,0 +1,418 @@
+// =============================================================================
+// Window: System 7 / Win95 paper window (partial: ui/window, ui/w95-title-bar)
+// =============================================================================
+// Paper body, single deep-ink edge, solid offset shadow. Lavender title bar with a
+// pinstriped middle strip and the title centered on a solid patch.
+// States live on the title bar: default (lavender), .is-active (pink: the one window a
+// section wants you to look at), .is-inactive (flat grey: the contrast/background window).
+
+// $token: the color token's name without the dashes, e.g. 'color-chrome'
+@mixin titlebar-fill($token) {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 2px, rgba(var(--color-ink), 0.22) 2px 3px) 0 50% / 100% var(--pinstripe-band) no-repeat,
+    rgba(var(--#{$token}), 1);
+
+  .w95-window-title { background: rgba(var(--#{$token}), 1); }
+}
+
+.w95-window {
+  @include paper-context;
+
+  max-width: 100%;
+  // clip, not hidden: hidden makes a scroll container, so position: sticky inside can't stick.
+  overflow: clip;
+  color: rgba(var(--color-text), 1);
+  background: rgba(var(--color-paper), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  border-radius: var(--radius-window);
+  box-shadow: var(--shadow-window) var(--shadow-window) 0 rgba(var(--color-ink), 1);
+
+  &:has(> .w95-window-title-bar.is-inactive) {
+    box-shadow: var(--shadow-window-inactive) var(--shadow-window-inactive) 0 rgba(var(--color-ink), 1);
+  }
+
+  // Links in running text read magenta on paper
+  a:not([class*="btn"]):not(.button) { color: rgba(var(--color-magenta), 1); }
+  // ...and underlined, so colour isn't the only sign of a link (WCAG 1.4.1)
+  :not(h1, h2, h3, h4, h5, h6) > a:not([class]) { text-decoration: underline; text-underline-offset: 0.15em; }
+
+  // A linked card title stays ink like the heading it sits in; magenta only on hover
+  h1, h2, h3, h4 {
+    a:not([class*="btn"]):not(.button) {
+      color: inherit;
+
+      &:hover { color: rgba(var(--color-magenta), 1); }
+    }
+  }
+
+  // Avatars and photos get an ink frame
+  img[class*="rounded"] { outline: var(--border-window) solid rgba(var(--color-ink), 1); }
+}
+
+// Lifting a window on hover keeps the hard shadow, just longer
+.w95-window.hover-lift:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: calc(var(--shadow-window) + 2px) calc(var(--shadow-window) + 2px) 0 rgba(var(--color-ink), 1);
+}
+
+// --- Title bar ------------------------------------------------------------------
+
+.w95-window-title-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: var(--titlebar-height);
+  padding: 0.25rem 0.5rem;
+  border-bottom: var(--border-window) solid rgba(var(--color-ink), 1);
+
+  @include titlebar-fill('color-chrome');
+
+  &.is-active { @include titlebar-fill('color-pink'); }
+
+  &.is-inactive {
+    background: rgba(var(--color-chrome-inactive), 1);
+
+    .w95-window-title {
+      background: rgba(var(--color-chrome-inactive), 1);
+      color: rgba(var(--color-text-dim), 1);
+    }
+  }
+}
+
+.w95-window-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 9rem);
+  padding: 0 0.625rem;
+  overflow: hidden;
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: var(--leading-snug);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: rgba(var(--color-ink), 1);
+}
+
+// A close-only bar (dialogs) gives the title more room
+.w95-window-title-bar:has(.w95-window-dots > :only-child) .w95-window-title { max-width: calc(100% - 4rem); }
+
+// The clean screen-reader copy of a title (ui/w95-title-bar) stays out of copy-paste
+.w95-window-title .sr-only { user-select: none; }
+
+// Square white control boxes with ink edges
+.w95-window-dots {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.25rem;
+
+  span,
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    padding: 0;
+    font-size: var(--text-glyph);
+    font-weight: 700;
+    line-height: 1;
+    color: rgba(var(--color-ink), 1);
+    background: rgba(var(--color-paper), 1);
+    border: var(--border-window) solid rgba(var(--color-ink), 1);
+    border-radius: 0;
+    cursor: default;
+    user-select: none;
+  }
+
+  // Only real controls (buttons) respond; decorative dots (aria-hidden) stay still.
+  // Each gets a 24px hit area (WCAG 2.5.8) around the 16px box, so the keys sit 8px apart.
+  &:not([aria-hidden="true"]) { gap: 0.5rem; }
+
+  &:not([aria-hidden="true"]) button {
+    position: relative;
+    cursor: pointer;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: calc(-0.25rem - var(--border-window));
+    }
+
+    &:hover { background: rgba(var(--color-pink), 1); }
+    &:active { background: rgba(var(--color-face-deep), 1); }
+    &:focus-visible { @include focus-ring; }
+  }
+}
+
+// --- Body -----------------------------------------------------------------------
+
+// A card's small caps label over its content (ui/window label): "Exhibit A", "Day 0", "Not Responding".
+// Bare: the card has no padded body, so the label brings its own padding (the error cards)
+.card-label {
+  @include label-caps;
+
+  margin-bottom: 0.75rem;
+  color: rgba(var(--color-label), 1);
+}
+
+.card-label--bare {
+  margin: 0;
+  padding: 0.875rem 1rem 0;
+}
+
+.w95-window-content {
+  padding: 1.25rem 1.125rem;
+
+  @media (min-width: 640px) { padding: 1.5rem; }
+  @media (min-width: 768px) { padding: 2rem; }
+}
+
+// Inner boxes: one hairline, white field, no bevel. .w95-inset is a class only (no partial): a white field inside a
+// window (an answer, a sample, a stat, the setup's payoff).
+.w95-inset,
+.w95-window .demo-body {
+  @include paper-context;
+
+  color: rgba(var(--color-text), 1);
+  background: rgba(var(--color-field), 1);
+  border: 1px solid rgba(var(--color-hairline), 1);
+  border-radius: var(--radius-window);
+  box-shadow: inset 0 1px 0 rgba(var(--color-ink), 0.04);
+}
+
+.w95-window {
+  table td,
+  table th { border-color: rgba(var(--color-hairline), 1); }
+
+  // Labels: small caps, calm grey
+  th[scope="row"],
+  [class*="includes-title"] {
+    color: rgba(var(--color-label), 1);
+    letter-spacing: 0.08em;
+  }
+
+  // Checkmarks and list glyphs in magenta. :where() keeps this at one class, so a
+  // colour utility on the icon (text-green, text-red) still wins.
+  :where(li)::before,
+  :where(li svg) { color: rgba(var(--color-magenta), 1); }
+}
+
+// --- Status bar -------------------------------------------------------------------
+
+// A window with a status bar is a column: the body grows, so the bar sits on the bottom
+// edge even when a grid row stretches the window taller than its content. :where() keeps the
+// specificity at one class, so layout utilities passed to the partial (hidden, lg:hidden) still win.
+.w95-window:where(:has(> .w95-statusbar)) {
+  display: flex;
+  flex-direction: column;
+
+  > .w95-window-content { flex: 1; }
+}
+
+.w95-statusbar {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(var(--color-hairline), 1);
+  background: rgba(var(--color-face), 1);
+
+  @media (min-width: 768px) { flex-direction: row; }
+}
+
+.w95-statusbar-segment {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  font-size: var(--text-small);
+  color: rgba(var(--color-text-muted), 1);
+  border: 1px solid rgba(var(--color-hairline), 1);
+  background: rgba(var(--color-paper), 1);
+}
+
+.w95-statusbar-check {
+  font-weight: 700;
+  color: rgba(var(--color-green-text), 1);
+}
+
+// --- Dialog button row --------------------------------------------------------------
+
+.w95-dialog-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(var(--color-hairline), 1);
+
+  @media (max-width: 639px) {
+    .btn { width: 100%; }
+  }
+}
+
+// --- Window control states (minimize / maximize / close, set by main.js) ----------
+
+.w95-window {
+  // Minimize: collapse every child except the title bar to zero height.
+  // !important overrides the inline scrollHeight set by JS for the transition start.
+  &.is-minimized {
+    // A folded window in a grid or flex row shrinks to its title bar instead of staying row height
+    align-self: flex-start;
+    height: auto;
+    min-height: 0;
+
+    > *:not(.w95-window-title-bar):not(.w95-window-error) {
+      max-height: 0 !important;
+      min-height: 0; // a flex child's min-height: auto would beat max-height
+      overflow: hidden;
+      padding-top: 0;
+      padding-bottom: 0;
+      margin-block: 0;
+      border-block-width: 0;
+      opacity: 0;
+      visibility: hidden; // folded content leaves the Tab order and the accessibility tree
+      transition: max-height 0.3s ease, padding 0.3s ease, opacity 0.2s ease, visibility 0s linear 0.3s;
+    }
+  }
+
+  // Default: transition setup for minimize/expand animation (JS uses scrollHeight).
+  > *:not(.w95-window-title-bar):not(.w95-window-error) {
+    opacity: 1;
+    transition: max-height 0.3s ease, padding 0.3s ease, opacity 0.2s ease 0.1s, visibility 0s;
+  }
+
+  // Maximize: full-viewport overlay (Win95-style).
+  // JS inserts a backdrop and adds this class; position:fixed fills the screen.
+  &.is-maximized {
+    position: fixed;
+    inset: 1rem;
+    z-index: 9999;
+    max-width: none;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    transition: none; // instant snap like real Win95
+
+    @media (min-width: 640px) {
+      inset: 1.5rem;
+      max-height: calc(100vh - 3rem);
+    }
+
+    @media (min-width: 1024px) {
+      inset: 2rem 4rem;
+      max-height: calc(100vh - 4rem);
+    }
+  }
+
+  // Close: folds the content like minimize (main.js). In the Claude Code guide it hides the
+  // content and shows the "illegal operation" error dialog instead.
+  &.is-closed {
+    > *:not(.w95-window-title-bar):not(.w95-window-error) {
+      display: none;
+    }
+  }
+}
+
+// Maximize backdrop — inserted by JS behind the fixed window
+.w95-maximize-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(var(--color-ink), 0.6);
+  cursor: pointer;
+}
+
+// A window that pops up over the dimmed desktop: a <dialog> (ui/dialog-window, the /jobs/ popups).
+// Closed, the browser hides it; open, it's a column so a long body scrolls under the title bar.
+.w95-dialog {
+  max-width: calc(100vw - 2rem);
+  padding: 0;
+
+  &::backdrop { background: rgba(var(--color-desktop-deep), 0.7); }
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 2rem);
+    animation: w95-dialog-pop var(--duration-fast) var(--ease-out-expo);
+  }
+}
+
+@keyframes w95-dialog-pop {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w95-dialog[open] { animation: none; }
+}
+
+
+// --- The tab (BeOS, DESIGN.md) -----------------------------------------------------
+// On the selling pages a window's title rides on a tab at its top-left edge, only as wide as the title, instead
+// of a full-width pinstriped bar: lavender, pink for the window a section wants you to look at, grey for the
+// contrast window. Decoration controls are gone; a window that can fold keeps one close box on the tab's left,
+// and folding leaves just the tab. Dialogs and the play pages keep the Win95 bar.
+$tab-height: 2rem;
+
+body:not(.zone-play) .w95-window:not(dialog):has(> .w95-window-title-bar) {
+  position: relative;  // the tab anchors to its window (some windows are static on phones)
+  overflow: visible;  // the tab sits above the window's edge
+  // Room for the tab plus air above it: margins collapse with the one before, so the tab never touches it
+  margin-top: calc(#{$tab-height} + var(--border-window) + 1.5rem);
+  border-top-left-radius: 0;
+
+  > .w95-window-title-bar {
+    position: absolute;
+    top: calc(-#{$tab-height} - var(--border-window));
+    left: calc(-1 * var(--border-window));
+    z-index: 2;
+    display: inline-flex;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    height: $tab-height;
+    min-height: 0;
+    max-width: calc(100% + 2 * var(--border-window));
+    padding: 0 0.875rem 0 0.625rem;
+    background: rgba(var(--color-chrome), 1);
+    border: var(--border-window) solid rgba(var(--color-ink), 1);
+    border-bottom: 0;
+    border-radius: var(--radius-window) var(--radius-window) 0 0;
+    box-shadow: var(--shadow-button) 0 0 rgba(var(--color-ink), 1);
+
+    &.is-active { background: rgba(var(--color-pink), 1); }
+    &.is-inactive { background: rgba(var(--color-chrome-inactive), 1); }
+
+    .w95-window-title {
+      position: relative;  // holds the screen-reader copy (.sr-only), which otherwise pokes past the window
+      left: auto;          // the Win95 bar centers it with left: 50%
+      min-width: 0;
+      max-width: none;
+      padding: 0;
+      font-size: var(--text-small);
+      letter-spacing: 0;
+      transform: none;
+      background: none;
+    }
+
+    &.is-inactive .w95-window-title { background: none; }
+
+    // One close box, on the left; decorative controls go entirely
+    .w95-window-dots {
+      order: -1;
+
+      &[aria-hidden="true"] { display: none; }
+      [data-window-action="minimize"],
+      [data-window-action="maximize"] { display: none; }
+    }
+  }
+
+  // Folded: only the tab and a closed edge stay
+  &.is-minimized,
+  &.is-closed { min-height: var(--border-window); }
+}

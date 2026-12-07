@@ -1,0 +1,42 @@
+# What each card is about, set automatically when the card is made (lib/cards.mjs), and each tool's group on the tools
+# page (lib/tools.mjs, from its name and what it does): the label below with the most words that start a word in the
+# text wins, the first on a tie (accents and case don't matter), and text nothing matches gets `other`.
+# `zenboard label <slug> <key>` sets a card's by hand. Add your own words here, never in code. `tint` is the chip's
+# color (blue, amber, green, violet, teal or chrome), `help` its hover text
+labels:
+  - key: feature
+    help: "Something new the product does"
+    name: Features
+    tint: blue
+    words: [add, build, feature, new, support, implement, page, endpoint, api, integrate, integration, launch]
+  - key: bug
+    help: "Something broken, slow or wrong"
+    name: Bugs & fixes
+    tint: amber
+    words: [fix, bug, broken, error, crash, fails, failing, regression, wrong, slow, flaky, issue]
+  - key: content
+    help: "Docs, posts, copy and everything people read"
+    name: Docs & writing
+    tint: green
+    words: [doc, docs, readme, write, post, blog, article, copy, guide, changelog, release notes, tutorial]
+  - key: research
+    help: "Looking into something before deciding"
+    name: Research
+    tint: violet
+    words: [research, investigate, explore, compare, comparison, spike, evaluate, find out, why, survey, competitor]
+  - key: design
+    help: "How it looks and reads: UI, layout, the brand"
+    name: Design
+    tint: teal
+    words: [design, ui, ux, layout, style, styling, css, color, font, mobile, responsive, logo, brand, accessible, accessibility]
+  - key: tooling
+    help: "How the work gets done: Claude Code, skills, workflows, agents, CI, this board"
+    name: Tooling
+    tint: chrome
+    words: [claude, skill, workflow, agent, hook, mcp, plugin, ci, build, deploy, script, cli, board, kanban, session, settings]
+  - key: health
+    help: "Keeping the code sound: refactors, tests, dead code, audits, lints"
+    name: Code health
+    tint: chrome
+    words: [refactor, test, tests, cleanup, clean up, dead code, lint, audit, upgrade, dependency, dependencies, types, rename]
+other: { key: other, name: Other, tint: chrome, help: "None of the labels' words matched: add a word to a label in .board/data/labels.yaml, or set a card's with zenboard label" }

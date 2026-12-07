@@ -1,0 +1,267 @@
+// =============================================================================
+// Navbar links and dropdowns (partials: shared/navbar, shared/nav-dropdown)
+// =============================================================================
+// Links are keys on the desktop: a paper key on hover, pressed in for the current page.
+
+.nav-link {
+  padding: 0.375rem 0.625rem;
+  color: rgba(var(--color-on-desktop), 1);
+  border: var(--border-window) solid transparent;
+  border-radius: var(--radius-window);
+  transition: transform var(--duration-press) ease, box-shadow var(--duration-press) ease, background var(--duration-press) ease;
+
+  &:hover,
+  .nav-toys-wrap.open > & {
+    color: rgba(var(--color-ink), 1);
+    background: rgba(var(--color-paper), 1);
+    border-color: rgba(var(--color-ink), 1);
+    box-shadow: var(--shadow-button) var(--shadow-button) 0 rgba(var(--color-ink), 1);
+  }
+
+  &:active,
+  &[aria-current="page"] {
+    color: rgba(var(--color-magenta), 1);
+    background: rgba(var(--color-paper), 1);
+    border-color: rgba(var(--color-ink), 1);
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 rgba(var(--color-ink), 1);
+  }
+
+  &:focus-visible { @include focus-ring; }
+}
+
+// The group the page is in (shared/nav-current): underlined, the web's "you are here". Only that group, so a blog post
+// never looks like it sits under Work With Me. Not pink (DESIGN.md "Night is quiet, day is in color")
+.nav-link-current {
+  color: rgba(var(--color-strong-text), 1);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+.nav-toys-wrap { position: relative; }
+
+.nav-toys-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+  background: none;
+
+  // Dropdown caret
+  &::after {
+    content: '';
+    width: 0;
+    height: 0;
+    border-left: 0.25rem solid transparent;
+    border-right: 0.25rem solid transparent;
+    border-top: 0.25rem solid currentColor;
+    transition: transform var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .nav-toys-wrap.open &::after { transform: rotate(180deg); }
+}
+
+.nav-toys-dropdown {
+  @include window-panel;
+
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  left: 50%;
+  z-index: 60;
+  min-width: 11rem;
+  padding: 0.375rem 0;
+  list-style: none;
+
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(6px);
+  transition: opacity var(--duration-fast) var(--ease-out-expo),
+              transform var(--duration-fast) var(--ease-out-expo),
+              visibility var(--duration-fast);
+
+  // Invisible bridge across the gap so hover doesn't drop on the way down
+  &::before {
+    content: '';
+    position: absolute;
+    top: -1rem;
+    left: 0;
+    right: 0;
+    height: 1rem;
+  }
+
+  .nav-toys-wrap.open & {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+// Labeled separator: small caps over a hairline
+.nav-toys-divider {
+  @include label-caps;
+
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.375rem 0 0.125rem;
+  padding: 0.25rem 1rem;
+  font-family: var(--font-body);
+  color: rgba(var(--color-label), 1);
+
+  &::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid rgba(var(--color-hairline), 1);
+  }
+}
+
+// --- Dropdown panel: icon, name and one line per link (shared/nav-dropdown, and the phone menu) ---
+
+.nav-panel {
+  width: 22rem;
+  padding: 0.5rem;
+  font-family: var(--font-body);  // the panel is reading text
+
+  .nav-toys-divider { margin-top: 0.5rem; padding: 0.25rem 0.5rem; }
+}
+
+.nav-panel-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  color: rgba(var(--color-text), 1);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(var(--color-face), 1);
+    outline: none;
+
+    // The key keeps its color (it says what kind of link this is) and lifts a little
+    .nav-panel-icon {
+      transform: translate(-1px, -1px);
+      box-shadow: 2px 2px 0 rgba(var(--color-ink), 1);
+    }
+  }
+
+  &:focus-visible { box-shadow: inset 0 0 0 2px rgba(var(--color-magenta), 1); }
+}
+
+.nav-panel-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  background: rgba(var(--color-chrome), 1);
+  border: 1px solid rgba(var(--color-ink), 1);
+  transition: transform var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+
+  svg { width: 1.25rem; height: 1.25rem; }
+}
+
+// The key's color says what kind of link it is (hugo.yaml menus: nav, params.tone): amber what you buy,
+// green free, blue see it work, violet reading. One color per group; is-minor is the pale version. Ink icon on each.
+.nav-panel-icon--amber  { --tone: var(--color-amber); --tint: var(--color-amber-tint); }
+.nav-panel-icon--green  { --tone: var(--color-green); --tint: var(--color-green-tint); }
+.nav-panel-icon--blue   { --tone: var(--color-blue); --tint: var(--color-blue-tint); }
+.nav-panel-icon--violet { --tone: var(--color-violet); --tint: var(--color-violet-tint); }
+.nav-panel-icon--chrome { --tone: var(--color-chrome); --tint: var(--color-chrome-tint); }
+
+.nav-panel-icon { background: rgba(var(--tone, var(--color-chrome)), 1); }
+
+// Within a group: what you came for is the solid key, supporting links (minor, under a divider, the topics) a pale one
+.nav-panel-icon.is-minor { background: rgba(var(--tint, var(--color-chrome-tint)), 1); }
+
+.nav-panel-text { display: grid; gap: 0.125rem; min-width: 0; }
+
+.nav-panel-name {
+  font-size: var(--text-small);
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  color: rgba(var(--color-text), 1);
+}
+
+.nav-panel-desc {
+  font-size: var(--text-small);
+  line-height: var(--leading-snug);
+  color: rgba(var(--color-text-muted), 1);
+}
+
+// --- Phones: groups that open on tap, on paper so the panel rows read the same ---
+
+.nav-mobile {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.nav-mobile-group {
+  @include window-panel;
+
+  &[open] .nav-mobile-summary::after { transform: rotate(180deg); }
+}
+
+.nav-mobile-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: rgba(var(--color-text), 1);
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker { display: none; }
+
+  &:focus-visible { @include focus-ring; }
+
+  &::after {
+    content: '▾';
+    color: rgba(var(--color-text-dim), 1);
+    transition: transform var(--duration-fast) ease;
+  }
+
+  // The offer group: a pink key on its edge
+  &.is-highlight { box-shadow: inset 0.375rem 0 0 rgba(var(--color-pink), 1); }
+
+  // A plain link (About), on the desktop
+  &.is-link {
+    color: rgba(var(--color-on-desktop), 1);
+    text-decoration: none;
+
+    &::after { content: '→'; color: rgba(var(--color-on-desktop-muted), 1); }
+  }
+}
+
+.nav-mobile-links {
+  display: grid;
+  padding: 0 0.5rem 0.5rem;
+  border-top: 1px solid rgba(var(--color-hairline), 1);
+}
+
+.nav-mobile-divider {
+  @include label-caps;
+
+  padding: 0.75rem 0.5rem 0.25rem;
+  color: rgba(var(--color-label), 1);
+}
+
+// The menu button: three bars, an X while the menu is open
+.nav-menu-icon-open { display: inline-flex; }
+.nav-menu-icon-close { display: none; }
+
+.nav-menu-button[aria-expanded="true"] {
+  .nav-menu-icon-open { display: none; }
+  .nav-menu-icon-close { display: inline-flex; }
+}
+
+// The dock would sit on top of the open phone menu
+.nav-open .retro-dock { display: none; }

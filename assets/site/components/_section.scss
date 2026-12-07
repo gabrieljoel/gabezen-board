@@ -1,0 +1,270 @@
+// =============================================================================
+// Sections: the desktop, bands, section headers, dividers, hero glow
+// (partials: ui/section-title, ui/cta-band)
+// =============================================================================
+
+// --- The desktop: warm paper by day with a faint ink dot grid, navy by night (.night in _tokens.scss).
+// The play pages keep their own 8px dot fill (DESIGN.md) -----------------------------------------
+
+body { background-color: rgba(var(--color-desktop), 1); }
+
+body:not(.zone-play) {
+  background-image: radial-gradient(rgba(var(--color-ink), 0.09) 1px, transparent 1.2px);
+  background-size: var(--dot-grid-paper) var(--dot-grid-paper);
+}
+
+// Text color is inherited as a value, not a token, so a night scope sets its own
+.night {
+  color: rgba(var(--color-content), 1);
+  background-color: rgba(var(--color-desktop), 1);
+}
+
+body.zone-play {
+  background-image: radial-gradient(rgba(var(--color-chrome), 0.07) 1px, transparent 1.2px);
+  background-size: var(--dot-grid) var(--dot-grid);
+}
+
+// --- Band (DESIGN.md "Components"): the only section background besides the desktop -----------
+// A class, not a partial: <section class="section-band py-16 lg:py-24">, or the band param of blocks that take one
+// (blocks/faq-section, blocks/shared/why-me, blocks/home/demo). By day a band is a lavender sheet (chrome) with
+// 2px ink edges (--border-window), the paper's dot grid carried across it (the hero's logo band uses the same
+// lavender). Bands never touch: paper sits between them. At night and in the play zone it's a faint lavender
+// wash with hairline edges. On a day band a secondary button turns white (_button.scss) and pink text turns the
+// deeper magenta (below)
+.section-band {
+  background-color: rgba(var(--color-chrome), 1);
+  background-image: radial-gradient(rgba(var(--color-ink), 0.09) 1px, transparent 1.2px);
+  background-size: var(--dot-grid-paper) var(--dot-grid-paper);
+  border-block: var(--border-window) solid rgba(var(--color-ink), 1);
+}
+
+// Magenta falls under 4.5:1 on the lavender band: pink text on a day band is the deeper magenta
+// (paper surfaces inside the band, windows and cards, set their own back through paper-context)
+body:not(.zone-play) .section-band:not(.night *) {
+  --color-pink-text: var(--color-magenta-deep);
+  --color-accent-pink: var(--color-magenta-deep);
+}
+
+.night .section-band,
+.zone-play .section-band {
+  background: rgba(var(--color-chrome), 0.035);
+  border-block: 1px solid rgba(var(--color-chrome), 0.12);
+}
+
+// --- Purple moment: a faint wash at the top of the light pages ----------------------------
+// (and the /company-brain/ glow; the footer skyline is drawn in the system palette)
+
+.background-linear-gradient {
+  background: linear-gradient(180deg, rgba(var(--color-purple), 1), rgba(var(--color-desktop), 1) 100%);
+  opacity: 0.12;
+}
+
+// --- Titles: Inter on the calm pages, PP Mondwest with a hard ink shadow in the play zone ------
+// ui/title-font gives short titles .title-display. Outside the play pages Mondwest is only a stamp
+// ([data-stamp]: the footer sign-off, poster words), checked by design:fonts.
+
+// body:not(.zone-play) outranks the single-class title rules (.section-title) wherever they're defined
+body:not(.zone-play) .title-display {
+  @include heading-sans;
+  font-weight: 700;
+  letter-spacing: -0.015em;  // any tighter and "I" reads as a bar between words
+}
+
+.zone-play {
+  .title-display { font-family: var(--font-display); }
+
+  .heading-shadow,
+  h1.font-display,
+  h2.font-display,
+  h1.title-display,
+  h2.title-display {
+    text-shadow: 3px 3px 0 rgba(var(--color-ink), 1);
+  }
+
+  // Inside windows, headings sit on paper: no shadow
+  .w95-window {
+    .heading-shadow,
+    h1.font-display,
+    h2.font-display,
+    h1.title-display,
+    h2.title-display { text-shadow: none; }
+  }
+}
+
+// --- Small caps label (13px is allowed only for these) -------------------------------
+
+.label-caps {
+  @include label-caps;
+
+  color: rgba(var(--color-content-dim), 1);
+
+  .w95-window & { color: rgba(var(--color-label), 1); }
+}
+
+// --- Section header: eyebrow, title, intro ----------------------------------------------
+
+// One left edge (DESIGN.md): titles, intros, captions and buttons start where the container starts.
+// The play pages keep their centered headers.
+.section-header {
+  margin: 0 0 3rem;
+  text-align: start;
+}
+
+body:not(.zone-play) .section-intro { max-width: 46rem; }
+
+.zone-play .section-header { max-width: 48rem; }
+
+.zone-play .section-header:not(.section-header--left) {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.section-header--flush { margin-bottom: 0; }
+
+// Beside a photo or another column: flush left
+.section-header--left {
+  margin-left: 0;
+  text-align: start;
+}
+
+.section-eyebrow {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(var(--color-pink-text), 1);
+}
+
+.section-title {
+  font-size: var(--text-h2);
+  font-weight: 400;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: rgba(var(--color-content), 1);
+}
+
+// A section title (h2) sits on a white label with an ink edge and a hard shadow, like a folder tab.
+// One box however many lines it takes; the pink second line (title_tail) stays below it, off the label.
+body:not(.zone-play) h2.section-title {
+  line-height: 1.8;  // a title on two lines is two labels with a clear gap, the shadow never landing on the next
+}
+
+body:not(.zone-play) h2.section-title > .section-title-text { @include folder-label; }
+
+.title-half { white-space: nowrap; }
+
+body:not(.zone-play) h2.section-title > .section-title-tail { margin-top: 0.5rem; line-height: var(--leading-heading); }
+
+// The page title (ui/section-title with tag h1) is the one display-size heading
+h1.section-title {
+  font-size: var(--text-display);
+  line-height: var(--leading-tight);
+}
+
+// The second line of a title: why the question matters, in pink (ui/section-title title_tail)
+.section-title-tail {
+  display: block;
+  text-wrap: balance;
+  color: rgba(var(--color-pink-text), 1);
+}
+
+// A title over 8 words, and every post title (ui/title-font): Inter at the h2 step, no pixel shadow.
+// Element-qualified so it beats page title classes (h1.section-title, .guide-hero-title).
+.title-sans,
+h1.title-sans,
+h2.title-sans,
+h3.title-sans {
+  @include heading-sans;
+  font-size: var(--text-h2);
+  line-height: var(--leading-heading);
+  text-wrap: balance;
+  text-shadow: none;
+}
+
+h1.section-title--pitch { font-size: var(--text-display-pitch); }
+
+.section-intro a { text-decoration: underline; }
+
+// Inter headings in templates: card titles, step titles, anything below the h2 step
+.heading-sans { @include heading-sans; }
+
+.section-intro {
+  margin-top: 1rem;
+  font-size: var(--text-lead);
+  line-height: var(--leading-snug);
+  text-wrap: balance;
+  color: rgba(var(--color-content-muted), 1);
+}
+
+// --- Divider: a hairline between two sections on the same background (shared/retro-divider) ----------
+
+.retro-divider {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid rgba(var(--color-chrome), 0.12);
+}
+
+// --- CTA band: the closing ask, with a face beside it (ui/cta-band) ---------------------------
+
+.cta-band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  text-align: center;
+
+  // Desktop: text first, the polaroid right beside it
+  @media (min-width: 1024px) {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 4rem;
+    text-align: start;
+  }
+}
+
+.cta-band-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  @media (min-width: 1024px) { align-items: flex-start; }
+}
+
+.cta-band-title {
+  @include heading-sans;
+  font-size: var(--text-h2);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: rgba(var(--color-content), 1);
+}
+
+.cta-band-intro {
+  margin-top: 1rem;
+  font-size: var(--text-lead);
+  line-height: var(--leading-snug);
+  color: rgba(var(--color-content-muted), 1);
+}
+
+.cta-band-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.cta-band-photo {
+  flex-shrink: 0;
+  width: 10rem;
+  transform: rotate(4deg);
+
+  @media (min-width: 1024px) { width: 13.75rem; }
+
+  .hero-polaroid { transform: none; }
+}

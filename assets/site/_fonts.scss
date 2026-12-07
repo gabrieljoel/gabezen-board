@@ -1,0 +1,18 @@
+// Inter and JetBrains Mono, both under the SIL Open Font License (static/fonts/*-OFL.txt)
+// LCD readouts, timestamps and terminal text. Same 0.6em advance as Courier, so swapping it in moved no layout. OFL: JetBrainsMono-OFL.txt
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('/fonts/JetBrainsMono-Variable-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  // A Latin WOFF2 subset. OFL: Inter-OFL.txt
+  src: url('/fonts/Inter-Variable-latin.woff2') format('woff2');
+}

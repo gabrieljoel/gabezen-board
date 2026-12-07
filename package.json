@@ -1,0 +1,20 @@
+{
+  "name": "gabezen-board",
+  "version": "0.1.0",
+  "description": "A local kanban board for your Claude Code sessions, skills, workflows and agents. Cards follow your sessions on their own.",
+  "license": "MIT",
+  "author": "Gabe (https://gabezen.com)",
+  "homepage": "https://gabezen.com",
+  "type": "module",
+  "bin": { "zenboard": "bin/zenboard.mjs" },
+  "files": ["bin", "lib", "layouts", "pages", "static", "data", "assets", "plugin", ".board-template", "cli.mjs", "serve.mjs", "consolidate.md", "prioritize.md", "docs"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build:css": "sass --no-source-map --style=compressed --load-path=assets --silence-deprecation=import --silence-deprecation=global-builtin --silence-deprecation=color-functions assets/board.scss static/board.css",
+    "test": "node --test 'test/*.test.mjs'",
+    "flow": "node test/flow.mjs",
+    "mutants": "node test/mutants.mjs"
+  },
+  "dependencies": { "js-yaml": "^4.1.0" },
+  "devDependencies": { "sass": "^1.80.0" }
+}

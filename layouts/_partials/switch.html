@@ -1,0 +1,9 @@
+{{- /* The board's pages as the site's nav links (styled by
+  assets/site/components/_nav.scss): paper keys on hover, the current page pressed in. Takes the current page: "board",
+  "tools" or "plan" (none lit) */ -}}
+<nav aria-label="Pages">
+<ul class="switch">
+  <li><a href="/" class="nav-link"{{ if eq . "board" }} aria-current="page"{{ end }}>Board</a></li>
+  <li><a href="/tools/" class="nav-link"{{ if eq . "tools" }} aria-current="page"{{ end }}>Tools</a></li>
+</ul>
+</nav>

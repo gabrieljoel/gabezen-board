@@ -1,0 +1,158 @@
+{{- /* A plan's page (pages/plans/_content.gotmpl makes one per plan from data/plans.json). It lays
+  out the header and summary, anything wrong, the row of dots with a diamond for each
+  decision that holds a step up, the next step beside what's waiting on you, the other steps as small windows, the
+  settled decisions, then the whole plan. lib/plans.mjs works out the row and the waiting list. A card's plan key links
+  here (layouts/_partials/plan-key.html). Tests read the data- attributes (test/plans-page.test.mjs) */ -}}
+{{- $p := .Params.plan -}}
+{{- $card := cond (ne $p.card_slug nil) (site.GetPage (printf "/cards/%s" $p.card_slug)) nil -}}
+{{- $col := cond (ne $p.card_status nil) (index (where hugo.Data.flow.columns "status" $p.card_status) 0) nil -}}
+{{- $closed := in (slice "done" "dropped") $p.status -}}
+{{- $steps := $p.steps | default slice -}}
+{{- $styled := $p.steps_standard -}}
+{{- /* A step's Who: as you read it (docs/plans.md "Build steps") */ -}}
+{{- $who := dict "Claude" "Claude does it" "Me" "You do it" "Claude, I approve" "Claude does it, you approve" -}}
+{{- /* A closed plan has no Up next window, so every step gets its own card */ -}}
+{{- $nextID := "" }}{{ if not $closed }}{{ with $p.next }}{{ $nextID = .id }}{{ end }}{{ end -}}
+{{- $nextAt := 0 }}{{ range $i, $s := $steps }}{{ if eq $s.id $nextID }}{{ $nextAt = add $i 1 }}{{ end }}{{ end -}}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ .Title }} · Plan</title>
+  <link rel="stylesheet" href="/board.css">
+</head>
+<body class="plan-page">
+  <header class="topbar night">
+    {{- partial "logo.html" . }}
+    {{- partial "switch.html" "plan" }}
+  </header>
+
+  <main class="plan">
+    <article class="plan-sheet">
+      <header class="plan-head">
+        <p class="plan-meta">
+          <span class="plan-badge" data-plan-status="{{ $p.status | default "none" }}">{{ with $p.status }}{{ . | title }}{{ else }}No status{{ end }}</span>
+          {{ with $card }}Card: <a href="/#card-{{ $p.card_slug }}">{{ .Title }}</a>{{ with $col }} · in {{ .label }}{{ else }} · {{ $p.card_status }}{{ end }}{{ else }}{{ with $p.card }}Card <code>{{ . }}</code> isn't on the board{{ else }}No card yet{{ end }}{{ end }}
+          · changed {{ $p.changed | default "?" }}
+        </p>
+        <h1>{{ .Title }}</h1>
+        {{- with $p.summary }}<p class="plan-summary" data-plan-summary>{{ . }}</p>{{ end }}
+      </header>
+
+      {{- if or $p.problems $p.flags }}
+      <div class="plan-alert" data-plan-alert>
+        {{- with $p.problems }}<ul data-plan-problems>{{ range . }}<li>{{ . }}</li>{{ end }}</ul><p class="muted">zenboard check fails on these</p>{{ end }}
+        {{- with $p.flags }}<ul data-plan-flags>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
+      </div>
+      {{- end }}
+
+      {{- if $styled }}
+      <ol class="plan-row" data-plan-row aria-label="Steps">
+        {{- range $p.row }}
+        {{- if eq .kind "decision" }}
+        <li class="row-gate" data-row="decision"><span class="row-mark" aria-hidden="true"><span>?</span></span><span class="row-label">{{ .label | markdownify }}</span></li>
+        {{- else }}
+        <li class="row-step" data-row="step" data-step="{{ .id }}"{{ if .done }} data-done=""{{ end }}{{ if .next }} data-next=""{{ end }}><span class="row-mark">{{ if .done }}✓<span class="sr-only"> done:</span>{{ else }}{{ .id }}{{ end }}</span><span class="row-label" title="{{ .name | plainify }}">{{ .name | strings.FirstUpper | markdownify }}</span></li>
+        {{- end }}
+        {{- end }}
+      </ol>
+      {{- else if not $closed }}
+      <p class="plan-old" data-plan-old-steps>This plan's steps aren't in the new style yet</p>
+      {{- end }}
+
+      {{- if not $closed }}
+      <div class="plan-now">
+        {{- with $p.next }}
+        {{- if $styled }}
+        <section class="plan-window plan-up-next" data-plan-next="{{ .id }}">
+          <p class="plan-bar"><span>Up next · Step {{ .id }} ({{ $nextAt }} of {{ len $steps }})</span>{{ with .who }}<span>{{ index $who . | default . }}</span>{{ end }}</p>
+          <div class="plan-window-body">
+            <h2>{{ .name | strings.FirstUpper | markdownify }}</h2>
+            {{- with (.in_short | default .does_first) }}<p>{{ . | strings.FirstUpper | markdownify }}</p>{{ end }}
+            {{- with .done_when }}<p class="plan-done-when"><span aria-hidden="true">✓</span> Done when: {{ . | markdownify }}</p>{{ end }}
+            {{- with $p.card_slug }}<button type="button" class="btn btn-primary btn-sm plan-copy" data-copy="/card {{ . }}" title="Copies /card {{ . }}. Type it in Claude Code to start this step">Copy: /card {{ . }}</button>{{ end }}
+          </div>
+        </section>
+        {{- end }}
+        {{- end }}
+
+        {{- $waiting := $p.waiting | default slice }}
+        <aside class="plan-waiting" data-plan-waiting="{{ if $waiting }}items{{ else if $p.decisions.standard }}none{{ else }}old{{ end }}">
+          <p class="plan-label">Waiting on you</p>
+          {{- if $waiting }}
+          <ul>
+            {{- range $waiting }}
+            <li>{{ if .approve }}<b>Approve the plan</b> so step {{ .blocks }} can start{{ else }}<b>{{ .label | markdownify }}</b> <span class="muted">{{ with .blocks }}{{ if eq . "nothing" }}Blocks nothing{{ else }}Blocks step {{ . }}{{ end }}{{ end }}</span>{{ end }}</li>
+            {{- end }}
+          </ul>
+          {{- if not $p.decisions.standard }}<p class="muted">This plan's decisions aren't in the new style yet; read them in the full plan</p>{{ end }}
+          {{- else if $p.decisions.standard }}
+          <p>Nothing is waiting on you</p>
+          {{- else }}
+          <p>This plan's decisions aren't in the new style yet; read them in the full plan</p>
+          {{- end }}
+        </aside>
+      </div>
+      {{- end }}
+
+      {{- if $styled }}
+      <ul class="plan-cards">
+        {{- range $steps }}
+        {{- if ne .id $nextID }}
+        <li class="plan-window plan-card" data-step-card="{{ .id }}"{{ if .done }} data-done=""{{ end }}>
+          <p class="plan-bar" data-step-bar><span>Step {{ .id }}</span>{{ if .done }}<span>Done ✓</span>{{ else }}{{ with .who }}<span>{{ index $who . | default . }}</span>{{ end }}{{ end }}</p>
+          <div class="plan-window-body">
+            <h3>{{ .name | strings.FirstUpper | markdownify }}</h3>
+            {{- with (.in_short | default .does_first) }}<p>{{ . | strings.FirstUpper | markdownify }}</p>{{ end }}
+            {{- with .done_when }}<p class="plan-done-when"><span aria-hidden="true">✓</span> Done when: {{ . | markdownify }}</p>{{ end }}
+          </div>
+        </li>
+        {{- end }}
+        {{- end }}
+      </ul>
+      {{- end }}
+
+      {{- with $p.decisions.settled }}
+      <div class="plan-decided" data-plan-decided>
+        <span class="plan-label">Decided</span>
+        <ul class="plan-chips">{{ range . }}<li title="{{ .text | plainify }}"><span aria-hidden="true">✓</span> {{ .label | markdownify }}</li>{{ end }}</ul>
+      </div>
+      {{- end }}
+
+      {{- /* A done plan's named paths that aren't in the repo. Plans often name a path from the theme or a folder they're
+        about, so many are only written short: for you to judge, never a failure */}}
+      {{- with $p.drift }}
+      <details class="plan-drift" data-plan-drift>
+        <summary>{{ len . }} path{{ if ne (len .) 1 }}s{{ end }} it names that aren't found from the repo root</summary>
+        <p class="muted">Many are written from the theme or the folder the plan is about, so they may still exist.</p>
+        <ul>{{ range . }}<li><code>{{ . }}</code></li>{{ end }}</ul>
+      </details>
+      {{- end }}
+
+      <details class="plan-full" data-plan-full{{ if or $closed (not $styled) }} open{{ end }}>
+        <summary>Read the full plan <span class="muted">{{ $p.file }}</span></summary>
+        {{- /* The plan reads like a site article (.markdown). Its h2s become the contents list beside it, which
+          replaces the plan's typed "Contents" section; a numbered h2 ("3. The data model") shows its number apart */}}
+        {{- $html := replaceRE `<h2 id="([^"]+)">(\d+)\.\s+` `<h2 id="$1"><span class="plan-num">$2</span> ` (string .Content) }}
+        {{- $toc := slice }}
+        {{- range findRESubmatch `<h2 id="([^"]+)">(?:<span class="plan-num">\d+</span> )?([\s\S]*?)</h2>` $html }}
+          {{- if ne (index . 1) "contents" }}{{ $toc = $toc | append (dict "id" (index . 1) "text" (index . 2 | plainify)) }}{{ end }}
+        {{- end }}
+        <div class="plan-body" hx-disable>
+          {{- with $toc }}
+          <nav class="plan-toc" aria-label="In this plan" data-plan-toc>
+            <p class="plan-toc-title">In this plan</p>
+            <ol>{{ range . }}<li><a href="#{{ .id }}">{{ .text }}</a></li>{{ end }}</ol>
+          </nav>
+          {{- end }}
+          <div class="markdown plan-prose">{{ $html | safeHTML }}</div>
+        </div>
+      </details>
+    </article>
+  </main>
+  <script type="module" src="/copy.js"></script>
+  <script type="module" src="/plan-toc.js"></script>
+</body>
+</html>

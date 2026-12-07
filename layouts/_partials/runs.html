@@ -1,0 +1,2 @@
+{{- /* Prose as runs of text and code (lib/workflow-docs.mjs inline): paths, file names and { … } literals as code */ -}}
+{{- range . }}{{ if .code }}<code>{{ .text }}</code>{{ else }}{{ .text }}{{ end }}{{ end -}}

@@ -1,0 +1,10 @@
+{{- /* A page per plan in plans/, at /plans/<slug>/, from data/plans.json (serve.mjs writes it from lib/plans.mjs on each
+  load) and drawn by layouts/plans/single.html: its build steps, flags and card, then the plan itself */ -}}
+{{- range (hugo.Data.plans | default dict).plans | default slice }}
+  {{- $.AddPage (dict
+    "path" .slug
+    "title" .title
+    "content" (dict "mediaType" "text/markdown" "value" .body)
+    "params" (dict "plan" .)
+  ) }}
+{{- end }}

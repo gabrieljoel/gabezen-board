@@ -1,0 +1,118 @@
+// =============================================================================
+// Button: one recipe (partial: ui/button, ui/cta)
+// =============================================================================
+// Ink edge, hard shadow. Hover darkens the fill a touch; a click presses it all the way in.
+// The play zone keeps the old key that sinks a pixel on hover (DESIGN.md).
+// .btn-primary (pink, one per viewport) · .btn-secondary (lavender) · .btn-ghost (quiet)
+// Sizes: .btn-sm · default · .btn-lg
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px; // touch target
+  padding: 0.5rem 1.125rem;
+  font-family: inherit;
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  text-decoration: none;
+  white-space: nowrap;
+  color: rgba(var(--color-ink), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  border-radius: var(--radius-window);
+  box-shadow: var(--shadow-button) var(--shadow-button) 0 rgba(var(--color-ink), 1);
+  cursor: pointer;
+  transition: transform var(--duration-press) ease, box-shadow var(--duration-press) ease, background var(--duration-press) ease;
+
+  &:hover { background-image: linear-gradient(rgba(var(--color-ink), 0.08), rgba(var(--color-ink), 0.08)); }
+
+  &:active,
+  &[aria-pressed="true"] {
+    transform: translate(var(--shadow-button), var(--shadow-button));
+    box-shadow: none;
+  }
+
+  &:focus-visible { @include focus-ring; }
+
+  // Icons inherit the label color
+  .btn-icon { display: inline-flex; color: inherit; }
+  svg { flex-shrink: 0; }
+}
+
+// The play pages' keys still sink a pixel under the pointer
+.zone-play .btn:not(.btn-ghost, :disabled):hover {
+  background-image: none;
+  transform: translate(1px, 1px);
+  box-shadow: calc(var(--shadow-button) - 1px) calc(var(--shadow-button) - 1px) 0 rgba(var(--color-ink), 1);
+}
+
+// A sent form hides its button (form-post.js); display above would otherwise beat [hidden]
+.btn[hidden] { display: none; }
+
+.btn-primary { background: rgba(var(--color-pink), 1); }
+
+.btn-secondary { background: rgba(var(--color-chrome), 1); }
+
+// On a day band (lavender) a lavender key would vanish into it, so it turns white (windows inside keep theirs)
+body:not(.zone-play) .section-band .btn-secondary:not(.w95-window *),
+
+// Ghost: no fill, no shadow. For tertiary actions (back, reset, "more").
+.btn-ghost {
+  color: rgba(var(--color-content-muted), 1);
+  background: transparent;
+  border-color: rgba(var(--color-ghost-edge), 1);
+  box-shadow: none;
+
+  &:hover,
+  &:active {
+    transform: none;
+    box-shadow: none;
+    color: rgba(var(--color-content), 1);
+    background: rgba(var(--color-chrome), 0.12);
+  }
+}
+
+// Disabled: a dimmed ghost that doesn't press
+.btn:disabled {
+  color: rgba(var(--color-content-dim), 1);
+  background: transparent;
+  border-color: rgba(var(--color-ghost-edge), 1);
+  border-style: dashed;
+  box-shadow: none;
+  transform: none;
+  cursor: default;
+}
+
+// Decorative keys (ui/error-dialog's, inside aria-hidden): a drawing of a button, so no hover or press
+[aria-hidden="true"] .btn {
+  cursor: default;
+  pointer-events: none;
+}
+
+// Icon-only: a square key (footer social links). The partial requires an aria-label.
+.btn-icon-only {
+  width: 44px;
+  padding: 0;
+
+  svg { width: 1.25rem; height: 1.25rem; }
+
+  &.btn-sm { width: 36px; }
+}
+
+// --- Sizes -------------------------------------------------------------------------
+
+.btn-sm {
+  min-height: 36px;
+  padding: 0.25rem 0.75rem;
+  font-size: var(--text-small);
+}
+
+.btn-lg {
+  @media (min-width: 640px) {
+    min-height: 52px;
+    padding: 0.625rem 1.5rem;
+    font-size: var(--text-lead);
+  }
+}

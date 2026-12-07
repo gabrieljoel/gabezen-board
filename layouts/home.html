@@ -1,0 +1,168 @@
+{{- /* The whole board. Columns, sorting and buttons come from data/flow.yaml; the order and the star from
+  data/ranking.yaml (Prioritize). Every write answers with this page and htmx swaps #board (serve.mjs) */ -}}
+{{- $flow := hugo.Data.flow -}}
+{{- $one := index hugo.Data "one-thing" | default dict -}}
+{{- $rank := hugo.Data.ranking | default dict -}}
+{{- $merges := hugo.Data.merges | default dict -}}
+{{- $cards := where site.RegularPages "Section" "cards" -}}
+
+{{- $order := slice -}}
+{{- $why := dict -}}
+{{- range $rank.order -}}
+  {{- $order = $order | append .slug -}}
+  {{- $why = merge $why (dict .slug .why) -}}
+{{- end -}}
+{{- $drop := dict -}}
+{{- range $rank.drop -}}{{- $drop = merge $drop (dict .slug .why) -}}{{- end -}}
+
+{{- $unranked := 0 -}}
+{{- range $cards -}}
+  {{- if and (not (in $flow.closed .Params.status)) (not (in $order .File.ContentBaseName)) -}}{{- $unranked = add $unranked 1 -}}{{- end -}}
+{{- end -}}
+{{- $moved := and $rank.one_thing (ne $rank.one_thing $one.text) -}}
+{{- $stale := or (gt $unranked 0) $moved -}}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Board</title>
+  <link rel="stylesheet" href="/board.css">
+  <script src="/htmx.min.js"></script>
+</head>
+<body hx-target="#board" hx-select="#board" hx-swap="outerHTML transition:true">
+  <header class="topbar night">
+    {{- partial "logo.html" . }}
+    {{- partial "switch.html" "board" }}
+    <form id="add" hx-post="/cards" hx-on::after-request="if (event.detail.successful) { this.reset(); this.elements.title.focus() }">
+      <input class="field" name="title" required autofocus autocomplete="off" placeholder="New idea, Enter to save" aria-label="New idea">
+    </form>
+  </header>
+
+  {{- /* The filter bar runs in the browser (static/board.js) and sits outside #board, so a swap keeps it */}}
+  <div class="filters" role="search">
+    <input class="field" type="search" id="search" autocomplete="off" placeholder="Search cards (press /)" aria-label="Search cards" title="Matches card titles and what a card waits on. Esc clears it">
+    {{- /* Each set of chips wraps as one (board.scss .chip-group), never half a set on each line */}}
+    <span class="chip-group">
+    <button type="button" class="chip filter-chip" data-show-hidden aria-pressed="false" title="Show dropped and merged cards, to restore one">Hidden cards</button>
+    <button type="button" class="chip filter-chip" data-filter-kind="plan" aria-pressed="false" title="Show only cards with a plan in plans/, done ones included">Plans</button>
+    </span>
+    <span class="chip-group">
+    {{- range hugo.Data.labels.labels | append hugo.Data.labels.other }}
+    <button type="button" class="chip label-chip filter-chip" data-filter-label="{{ .key }}" data-tint="{{ .tint }}" aria-pressed="false" title="Show only {{ .name }}: {{ .help }}. Turn on several to see any of them">{{ .name }}</button>
+    {{- end }}
+    </span>
+  </div>
+
+  <main id="board">
+    <header class="top">
+      <form class="one-thing" hx-post="/one-thing"{{ if not $one.text }} data-one-thing-empty=""{{ end }}>
+        <label for="one-thing" title="The one goal that makes everything else easier or unnecessary. Prioritize ranks every card against it">ONE THING</label>
+        <input class="field" id="one-thing" name="text" value="{{ $one.text }}" required placeholder="What's the ONE thing that makes everything else easier or unnecessary?">
+        <button class="btn btn-secondary btn-sm">Save</button>
+      </form>
+      <div class="rank">
+        <button class="btn btn-primary" title="Claude ranks every open card against your ONE THING, stars the one to do next and suggests what to drop. It moves nothing" hx-post="/prioritize" hx-disabled-elt="this" hx-indicator="#ranking" data-prioritize>Prioritize</button>
+        <span id="ranking" class="htmx-indicator run muted" data-run="prioritize"><span class="run-bar"><span></span></span><span>Ranking · <span data-elapsed></span></span></span>
+        {{- with $rank.date }}<span class="muted">Ranked {{ . }}</span>{{ end }}
+        {{- if $stale }}
+          <span class="stale" data-stale>
+            {{- if not $rank.date }}Not ranked yet: press Prioritize{{ else if $moved }}The ONE THING changed: Prioritize again{{ else }}{{ $unranked }} card{{ if ne $unranked 1 }}s{{ end }} not ranked yet{{ end -}}
+          </span>
+        {{- end }}
+      </div>
+    </header>
+    <div id="flash"></div>
+
+
+    {{- /* The cards Merge into… can pick from (layouts/_partials/card.html) */}}
+    <datalist id="card-list">
+      {{- range sort (where $cards "Params.status" "not in" $flow.closed) "Title" }}
+      <option value="{{ .File.ContentBaseName }}">{{ .Title }}</option>
+      {{- end }}
+    </datalist>
+
+    {{- /* Dropped and merged cards: shown by the filter bar's Hidden key (static/board.js), each with Restore */}}
+    {{- $gone := where $cards "Params.status" "in" $flow.hidden }}
+    <section class="hidden-cards" data-hidden-cards>
+      <h2>Hidden cards <span class="count">{{ len $gone }}</span></h2>
+      <p class="column-help">Dropped and merged cards stay in git. Restore puts one back in the column it left; a merged card takes back its sessions and notes.</p>
+      {{- range sort $gone "Params.moved" "desc" }}
+      {{- $slug := .File.ContentBaseName }}
+      <div class="hidden-card" data-hidden-slug="{{ $slug }}">
+        <span><strong>{{ .Title }}</strong> <span class="muted">{{ if eq .Params.status "merged" }}merged into {{ with site.GetPage (printf "/cards/%s" .Params.merged_into) }}“{{ .Title }}”{{ else }}{{ .Params.merged_into }}{{ end }}{{ else }}dropped{{ end }}</span></span>
+        <button class="btn btn-secondary btn-sm" title="Put it back in the column it left" hx-post="/cards/{{ $slug }}/restore">Restore</button>
+      </div>
+      {{- end }}
+    </section>
+
+    {{- /* Plans the board can't show on a card: no card, a card that isn't on it, or problems card check fails on
+      (lib/plans.mjs). Empty once every plan is set up, so usually not drawn */}}
+    {{- $plans := (hugo.Data.plans | default dict).plans | default slice }}
+    {{- $loose := slice }}
+    {{- range $plans }}{{ if or (not .card_slug) .problems }}{{ $loose = $loose | append . }}{{ end }}{{ end }}
+    {{- with $loose }}
+    <section class="loose-plans" data-loose-plans>
+      <h2>Plans to set up <span class="count">{{ len . }}</span></h2>
+      <p class="column-help">Each needs a <code>status</code> and a <code>card</code> in its front matter (docs/plans.md "Status and tracking") before its card can show it.</p>
+      {{- range . }}
+      <p class="hidden-card"><a href="/plans/{{ .slug }}/">{{ .title }}</a> <span class="muted">{{ delimit (.problems | default (slice "its card isn't on the board")) "; " }}</span></p>
+      {{- end }}
+    </section>
+    {{- end }}
+
+    <div class="columns">
+    {{- range $col := $flow.columns }}
+      {{- $in := where $cards "Params.status" $col.status -}}
+      {{- $sorted := slice -}}
+      {{- if eq $col.sort "rank" -}}
+        {{- range $order -}}{{- $slug := . -}}{{- range $in -}}{{- if eq .File.ContentBaseName $slug -}}{{- $sorted = $sorted | append . -}}{{- end -}}{{- end -}}{{- end -}}
+        {{- range sort $in "Params.created" "desc" -}}{{- if not (in $order .File.ContentBaseName) -}}{{- $sorted = $sorted | append . -}}{{- end -}}{{- end -}}
+      {{- else if eq $col.sort "after" -}}
+        {{- range sort (where $in "Params.after" "!=" nil) "Params.after" -}}{{- $sorted = $sorted | append . -}}{{- end -}}
+        {{- range sort (where $in "Params.after" nil) "Params.created" "desc" -}}{{- $sorted = $sorted | append . -}}{{- end -}}
+      {{- else -}}
+        {{- $sorted = sort $in "Params.done" "desc" -}}
+      {{- end -}}
+      <section class="column" data-column="{{ $col.status }}" data-count="{{ len $in }}">
+        <h2>{{ $col.label }} <span class="filtered" data-filtered hidden></span> <span class="count">{{ len $in }}</span></h2>
+        <p class="column-help" data-column-help="{{ $col.status }}">{{ $col.help }}{{ with $col.shown }}{{ if gt (len $in) . }} The {{ . }} newest show.{{ end }}{{ end }}</p>
+        {{- if gt (len $in) 1 }}
+        <div class="column-tools">
+          <button class="btn btn-ghost btn-sm" data-consolidate hx-post="/consolidate?column={{ $col.status }}" hx-disabled-elt="this" hx-indicator="#grouping-{{ $col.status }}" title="Claude groups this column's cards that are one piece of work (often several sessions of one project) and suggests merging each group into one card. Nothing merges until you press Merge">Consolidate {{ $col.label }}</button>
+          <span id="grouping-{{ $col.status }}" class="htmx-indicator run muted" data-run="consolidate"><span class="run-bar"><span></span></span><span>Grouping · <span data-elapsed></span></span></span>
+        </div>
+        {{- end }}
+        {{- /* This column's suggested merges, each named by the card it keeps; Merge sends the cards it shows, so a page
+          from before the suggestions changed merges nothing (lib/cards.mjs acceptMerge) */}}
+        {{- with where ($merges.groups | default slice) "column" $col.status }}
+        <div class="merges" data-merges>
+          <p class="merges-title">Suggested merges <span class="muted">{{ $merges.date }}. The card marked “keeps” takes every session and note</span></p>
+          {{- range $g := . }}
+          <div class="merge-group" data-merge-group="{{ $g.target }}">
+            <p><strong>{{ $g.title }}</strong> <span class="muted">{{ $g.why }}</span></p>
+            <ul>
+              {{- range $g.slugs }}
+              <li>{{ with site.GetPage (printf "/cards/%s" .) }}{{ .Title }}{{ else }}{{ . }}{{ end }}{{ if eq . $g.target }} <span class="label">keeps</span>{{ end }}</li>
+              {{- end }}
+            </ul>
+            <button class="btn btn-secondary btn-sm" title="Merge these into one card titled “{{ $g.title }}”" hx-post="/merges/{{ $g.target }}/accept" hx-vals='{{ dict "slugs" (delimit $g.slugs " ") | jsonify }}'>Merge</button>
+            <button class="btn btn-ghost btn-sm" title="Not one piece of work: drop this suggestion" hx-post="/merges/{{ $g.target }}/dismiss">Dismiss</button>
+          </div>
+          {{- end }}
+        </div>
+        {{- end }}
+        {{- /* Past a column's `shown`, cards are on the page for search but hidden (board.scss) */}}
+        {{- range $i, $c := $sorted }}
+          {{- $slug := $c.File.ContentBaseName -}}
+          {{- partial "card.html" (dict "page" $c "col" $col "why" (index $why $slug) "drop" (index $drop $slug) "star" (eq $slug $rank.next) "overflow" (and $col.shown (ge $i $col.shown))) -}}
+        {{- end }}
+      </section>
+    {{- end }}
+    </div>
+  </main>
+
+  <script type="module" src="/board.js"></script>
+</body>
+</html>

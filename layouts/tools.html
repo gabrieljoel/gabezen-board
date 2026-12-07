@@ -1,0 +1,162 @@
+{{- /* The tools page: every skill, workflow and agent in this repo, from data/tools.json, which serve.mjs writes
+  from lib/tools.mjs on each load. A list of small cards grouped by the board's labels on the left, each with what the tool does; the tool the URL's #id names
+  on the right (static/tools.js). The filter bar runs in static/tools.js */ -}}
+{{- $data := hugo.Data.tools | default dict -}}
+{{- $tools := $data.tools | default slice -}}
+{{- $counts := $data.counts | default dict -}}
+{{- $labels := hugo.Data.labels.labels | append hugo.Data.labels.other -}}
+{{- $kinds := slice (dict "key" "skill" "name" "Skills" "one" "skill") (dict "key" "workflow" "name" "Workflows" "one" "workflow") (dict "key" "agent" "name" "Agents" "one" "agent") -}}
+{{- $names := dict -}}
+{{- range $tools }}{{ $names = merge $names (dict .id (cond (eq .kind "skill") (printf "/%s" .name) .name)) }}{{ end -}}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Tools · Board</title>
+  <link rel="stylesheet" href="/board.css">
+</head>
+<body class="tools-page">
+  <header class="topbar night">
+    {{- partial "logo.html" . }}
+    {{- partial "switch.html" "tools" }}
+  </header>
+
+  <div class="filters" role="search">
+    <input class="field" type="search" id="search" autocomplete="off" placeholder="Search tools (press /)" aria-label="Search tools" title="Matches names and what each tool does. Esc clears it">
+    {{- /* Each set of chips wraps as one, so a narrow window moves the labels to their own line, never half of them */}}
+    <span class="chip-group">
+    {{- range $kinds }}
+    <button type="button" class="chip filter-chip" data-filter-kind="{{ .key }}" aria-pressed="false" title="Show only {{ lower .name }}. Turn on several to see any of them">{{ .name }} <span class="count">{{ index $counts .key | default 0 }}</span></button>
+    {{- end }}
+    </span>
+    <span class="chip-group">
+    {{- range $labels }}
+    <button type="button" class="chip label-chip filter-chip" data-filter-label="{{ .key }}" data-tint="{{ .tint }}" aria-pressed="false" title="Show only {{ .name }}: {{ .help }}">{{ .name }}</button>
+    {{- end }}
+    </span>
+  </div>
+
+  <main class="tools">
+    <nav class="tool-list" aria-label="Tools">
+      {{- range $l := $labels }}
+      {{- with sort (where $tools "label" $l.key) "name" }}
+      <section class="tool-group" data-tool-group="{{ $l.key }}">
+        <h2><span class="chip label-chip" data-tint="{{ $l.tint }}" title="{{ $l.help }}">{{ $l.name }}</span> <span class="count">{{ len . }}</span></h2>
+        <ul>
+          {{- range . }}
+          <li data-tool="{{ .id }}" data-kind="{{ .kind }}" data-label="{{ .label }}" data-search="{{ lower (printf "%s %s %s" .name .what .when) }}">
+            <a href="#{{ .id }}"><span class="tool-name">{{ index $names .id }}</span> <span class="kind" data-kind="{{ .kind }}">{{ .kind }}</span>{{ if .warning }} <span class="warn" title="{{ .warning }}">!</span>{{ end }}{{ with .what }}<span class="row-what">{{ . }}</span>{{ end }}</a>
+          </li>
+          {{- end }}
+        </ul>
+      </section>
+      {{- end }}
+      {{- end }}
+      <p class="none" data-none hidden>No tool matches.</p>
+    </nav>
+
+    <div class="tool-detail">
+      <div class="tool-intro">
+        {{- if $tools }}
+        <p><strong>{{ len $tools }} tools</strong> in this repo's <code>.claude/</code>: {{ index $counts "skill" }} skills, {{ index $counts "workflow" }} workflows, {{ index $counts "agent" }} agents. Pick one to see what it does, how to call it, what it mentions and how often it ran.</p>
+        <p class="muted">Read from the files on every load, so a new or edited tool shows on the next reload.</p>
+        {{- else }}
+        <p>No tools found. The board reads them from this repo's <code>.claude/skills</code>, <code>workflows</code> and <code>agents</code>.</p>
+        {{- end }}
+      </div>
+      {{- range $t := $tools }}
+      {{- $label := index (where $labels "key" .label) 0 }}
+      <article class="tool" data-tool-detail="{{ .id }}">
+        <p class="tool-tags"><span class="kind" data-kind="{{ .kind }}">{{ .kind }}</span>{{ with $label }} <span class="chip label-chip" data-tint="{{ .tint }}" title="{{ .help }}">{{ .name }}</span>{{ end }}</p>
+        <h2>{{ index $names .id }}</h2>
+        {{- with .warning }}<p class="tool-warning" role="note">{{ . }}</p>{{ end }}
+        {{- with .twins }}<p class="tool-twin">Same name as {{ range $i, $id := . }}{{ if $i }}, {{ end }}the {{ (index (where $tools "id" $id) 0).kind }} <a href="#{{ $id }}">{{ index $names $id }}</a>{{ end }}.</p>{{ end }}
+        {{- with .what }}<p class="what">{{ . }}</p>{{ end }}
+        <dl>
+          {{- with .when }}<dt>When to use it</dt><dd>{{ . }}</dd>{{ end }}
+          {{- if .steps }}
+          {{- /* The workflow drawn from its file (lib/tools.mjs readSteps) on the night, the hours its agents work, above How to call it so the run is the first thing seen: numbered
+            phases in order, each with its agents as keys, and a workflow it calls as a dashed group of its own phases. The
+            legend names the roles the keys' colors stand for, only those this run uses */}}
+          <dt>Steps</dt>
+          <dd><div class="night flow">
+            {{- with .legend }}
+            <p class="flow-legend">
+              {{- range .roles }}<span><span class="flow-swatch" data-role="{{ .key }}">{{ trim (partial (printf "icons/%s.html" .icon) .) "\n " | safeHTML }}</span>{{ .name }}</span>{{ end }}
+              {{- if .typed }}<span><span class="flow-mark typed">name</span>a named agent, opens it</span>{{ end }}
+              {{- if .many }}<span><b class="flow-mark">×n</b>one per item</span>{{ end }}
+            </p>
+            {{- end }}
+            {{- range .steps }}
+            {{- if eq .kind "workflow" }}
+            <div class="flow-group">
+              <p class="flow-cap">runs workflow {{ if .id }}<a href="#{{ .id }}">{{ .name }}</a>{{ else }}<strong>{{ .name }}</strong>{{ end }}</p>
+              {{- range .steps }}{{ partial "step.html" . }}{{ end }}
+            </div>
+            {{- else }}
+            {{- partial "step.html" . }}
+            {{- end }}
+            {{- end }}
+          </div></dd>
+          {{- else }}
+          {{- with .phases }}
+          <dt>Phases</dt>
+          <dd><ol class="phases">{{ range . }}<li title="{{ .detail }}">{{ .title }}</li>{{ end }}</ol></dd>
+          {{- end }}
+          {{- end }}
+          <dt>How to call it</dt>
+          <dd><code>{{ .call }}</code>
+            {{- if .args_blocks }}
+            {{- /* The args excerpt as rows (lib/workflow-docs.mjs readArgs): one block per args line, a workflow with
+              modes having one per mode; each argument's name, whether it's optional or required, its value and what it is */}}
+            <div class="args">
+              {{- range .args_blocks }}
+              <div class="args-block">
+                {{- with .mode }}<p class="args-mode">Mode <code>{{ . }}</code></p>{{ end }}
+                {{- with .lead }}<p class="args-lead">{{ . }}</p>{{ end }}
+                {{- range .items }}
+                {{- if eq .kind "fields" }}
+                <ul class="args-fields">
+                  {{- range .fields }}
+                  <li><span class="args-key"><code>{{ .key }}</code>{{ if .optional }} <span class="args-tag">optional</span>{{ end }}{{ if .required }} <span class="args-tag required">required</span>{{ end }}</span>
+                    <span class="args-about">{{ with .value }}<code>{{ . }}</code> {{ end }}{{ partial "runs.html" .about }}</span></li>
+                  {{- end }}
+                </ul>
+                {{- else }}
+                <p>{{ partial "runs.html" .runs }}</p>
+                {{- end }}
+                {{- end }}
+              </div>
+              {{- end }}
+            </div>
+            {{- else }}{{ with .args }}<pre class="args">{{ . }}</pre>{{ end }}{{ end }}</dd>
+          {{- with .mentions }}
+          <dt>Mentions</dt>
+          <dd class="links">{{ range $i, $id := . }}{{ if $i }}, {{ end }}<a href="#{{ $id }}">{{ index $names $id }}</a>{{ end }}</dd>
+          {{- end }}
+          {{- with .mentioned_by }}
+          <dt>Mentioned by</dt>
+          <dd class="links">{{ range $i, $id := . }}{{ if $i }}, {{ end }}<a href="#{{ $id }}">{{ index $names $id }}</a>{{ end }}</dd>
+          {{- end }}
+          <dt>Used</dt>
+          <dd title="Counted from this repo's Claude Code sessions: typed /commands and Claude's Skill, Workflow and Agent calls. A workflow started by another workflow isn't counted">{{ if .uses }}{{ .uses }} time{{ if ne .uses 1 }}s{{ end }}, last on {{ .last_used }}{{ else }}No recorded use{{ end }}</dd>
+          <dt>File</dt>
+          <dd><code>{{ .file }}</code></dd>
+        </dl>
+        {{- /* A workflow's header comment as paragraphs, its args left out (they're under How to call it) */}}
+        {{- with cond (eq .body_is "comment") .body_paras .body }}
+        <details class="tool-body">
+          <summary>{{ if eq $t.body_is "comment" }}How it works{{ else }}The whole file{{ end }}</summary>
+          {{- if eq $t.body_is "comment" }}<div class="notes">{{ range . }}<p>{{ partial "runs.html" . }}</p>{{ end }}</div>{{ else }}<div class="notes">{{ . | markdownify }}</div>{{ end }}
+        </details>
+        {{- end }}
+      </article>
+      {{- end }}
+    </div>
+  </main>
+
+  <script type="module" src="/tools.js"></script>
+</body>
+</html>

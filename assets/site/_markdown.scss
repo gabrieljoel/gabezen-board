@@ -1,0 +1,377 @@
+// =============================================================================
+// Long-form prose (.markdown): blog posts, default singles and /why-claude/ on the paper desktop,
+// the project case study inside a window. Colors read context tokens,
+// so the same rules read on the desktop and inside a window.
+// =============================================================================
+
+.markdown {
+  color: rgba(var(--color-strong-text), 1);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  max-width: var(--measure-prose);
+
+  // On the page it starts at the one left edge (DESIGN.md); inside a window it sits in the middle
+  .w95-window & { margin-inline: auto; }
+
+  h1, h2, h3 {
+    @include heading-sans;
+    line-height: var(--leading-heading);
+  }
+
+  h4, h5, h6 {
+    font-size: var(--text-body);
+    font-weight: 700;
+    line-height: var(--leading-snug);
+    margin-top: 1.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    font-size: var(--text-h3);
+    margin-top: 3rem;
+    margin-bottom: 1rem;
+  }
+  h2 {
+    font-size: var(--text-prose-h2);
+    margin-top: 2.75rem;
+    margin-bottom: 0.75rem;
+  }
+  h3 {
+    font-size: var(--text-lead);
+    margin-top: 2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  > *:first-child {
+    margin-top: 0;
+  }
+
+  > *:last-child {
+    margin-bottom: 0;
+  }
+
+  p {
+    margin-top: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  blockquote {
+    padding-left: 1.25rem;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-left: solid 3px rgba(var(--color-pink-text), 1);
+    color: rgba(var(--color-lavender-text), 1);
+    font-style: italic;
+
+    p:first-child {
+      margin-top: 0;
+    }
+    p:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  // Code blocks: a sunken well (the deeper paper on the desktop, a white inset in a window)
+  pre {
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    padding: 1rem 1.25rem;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    color: rgba(var(--color-on-desktop), 1);
+    background-color: rgba(var(--color-desktop-deep), 1);
+    border: 1px solid rgba(var(--color-ink), 1);
+    overflow-x: auto;
+  }
+
+  code {
+    font-size: var(--text-code);
+  }
+
+  // Syntax colours (Chroma classes, hugo.yaml markup.highlight.noClasses: false). Context
+  // tokens, so the same rules read on the desktop's deep well and on a paper window's white inset.
+  .chroma {
+    background: none;
+
+    .c, .ch, .cm, .c1, .cs, .cp, .cpf { color: rgba(var(--color-ghost-edge), 1); font-style: italic; }
+    .k, .kc, .kd, .kn, .kp, .kr, .kt, .nt, .ow { color: rgba(var(--color-pink-text), 1); }
+    .s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss { color: rgba(var(--color-lavender-text), 1); }
+    .gh, .gu { color: rgba(var(--color-pink-text), 1); font-weight: 700; }
+    .ge { font-style: italic; }
+    .gs { font-weight: 700; }
+  }
+
+  :not(pre) > code {
+    background-color: rgba(var(--color-chrome), 0.2);
+    padding: 0.15em 0.35em;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+    margin-left: auto;
+    margin-right: auto;
+    border: var(--border-window) solid rgba(var(--color-ink), 1);
+  }
+
+  ul, ol {
+    padding-left: 1.5rem;
+    margin-top: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  li {
+    margin-top: 0.375rem;
+    margin-bottom: 0.375rem;
+  }
+
+  li::marker {
+    color: rgba(var(--color-pink-text), 1);
+  }
+
+  li > ul, li > ol {
+    margin-top: 0.25rem;
+    margin-bottom: 0.25rem;
+  }
+
+  a {
+    color: rgba(var(--color-pink-text), 1);
+    text-decoration: underline;
+    text-decoration-color: rgba(var(--color-pink-text), 0.4);
+    text-underline-offset: 0.15em;
+    transition: text-decoration-color var(--duration-fast) ease;
+  }
+
+  a:hover {
+    text-decoration-color: rgba(var(--color-pink-text), 1);
+  }
+
+  hr {
+    border: none;
+    border-top: 1px dotted rgba(var(--color-ghost-edge), 1);
+    margin-top: 2.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  strong {
+    font-weight: 700;
+  }
+
+  table {
+    width: 100%;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+    line-height: var(--leading-snug);
+  }
+
+  // Inline code keeps the table's size: 0.9em of table text would fall under the 15px reading floor
+  th code,
+  td code {
+    font-size: inherit;
+  }
+
+  th, td {
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid rgba(var(--color-ghost-edge), 0.35);
+  }
+
+  // render-table.html wraps each table in a focusable region, so the scroll lives on the wrapper
+  .table-scroll {
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+
+    > table {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+
+    &:focus-visible { @include focus-ring; }
+  }
+
+  // On phones a wide table scrolls inside itself instead of crushing its columns
+  @media (max-width: 640px) {
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    th, td {
+      min-width: 9rem;
+    }
+  }
+
+  th {
+    font-weight: 700;
+    color: rgba(var(--color-lavender-text), 1);
+    border-bottom-color: rgba(var(--color-ghost-edge), 1);
+  }
+
+  // A YouTube player from the youtube shortcode, in the chart's well, kept at the video's 16:9
+  .video-embed .video-frame {
+    aspect-ratio: 16 / 9;
+    border: 1px solid rgba(var(--color-ink), 1);
+
+    iframe,
+    .video-play {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    // The poster is the button: a lavender play disc in the middle (pink stays the page's one ask, DESIGN.md)
+    .video-play {
+      position: relative;
+      padding: 0;
+      cursor: pointer;
+      background: rgba(var(--color-ink), 1);
+
+      overflow: hidden;
+
+      // Not a post image: none of the margins or the window border .markdown img gives one
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        margin: 0;
+        border: 0;
+        object-fit: cover;
+      }
+
+      &:focus-visible { @include focus-ring; }
+    }
+
+    .video-play-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 4rem;
+      height: 4rem;
+      transform: translate(-50%, -50%);
+      border: 2px solid rgba(var(--color-ink), 1);
+      border-radius: 50%;
+      background: rgba(var(--color-chrome), 1);
+      box-shadow: 3px 3px 0 rgba(var(--color-ink), 1);
+
+      // The triangle, drawn with borders and nudged right so it looks centered
+      &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 54%;
+        transform: translate(-50%, -50%);
+        border-style: solid;
+        border-width: 0.7rem 0 0.7rem 1.15rem;
+        border-color: transparent transparent transparent rgba(var(--color-ink), 1);
+      }
+    }
+
+    .video-play:hover .video-play-icon { background: rgba(var(--color-face), 1); }
+  }
+
+  // Charts and diagrams from the graphic shortcode: a sunken well like the code blocks
+  .graphic {
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+    padding: 1.25rem 1rem 1rem;
+    background-color: rgba(var(--color-desktop-deep), 1);
+    border: 1px solid rgba(var(--color-ink), 1);
+    // On phones the chart scrolls sideways instead of shrinking labels below the reading floor.
+    // Only the chart scrolls; the caption and data toggle stay put.
+    .graphic-scroll {
+      overflow-x: auto;
+      // Reachable by Tab when it scrolls (shortcodes/graphic.html), so it shows where focus is
+      &:focus-visible { @include focus-ring; }
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 22.5rem; // 1:1 with the shortcode's 360-unit viewBox, so text renders at its token size
+      max-width: 24rem;
+      height: auto;
+      margin-left: auto;
+      margin-right: auto;
+      font-family: inherit;
+    }
+
+    figcaption {
+      margin-top: 0.75rem;
+      font-size: var(--text-small);
+      line-height: var(--leading-body);
+      color: rgba(var(--color-lavender-text), 1);
+    }
+
+    .g-mark { fill: rgba(var(--color-pink-text), 1); }
+    .g-line { fill: none; stroke: rgba(var(--color-pink-text), 1); stroke-width: 2; }
+    .g-dot { fill: rgba(var(--color-pink-text), 1); stroke: rgba(var(--color-desktop-deep), 1); stroke-width: 2; }
+    .g-grid { stroke: rgba(var(--color-ghost-edge), 0.35); stroke-width: 1; }
+    .g-axis { stroke: rgba(var(--color-ghost-edge), 1); stroke-width: 1; }
+    .g-text { fill: rgba(var(--color-lavender-text), 1); font-size: var(--text-body); }
+    .g-text-strong { fill: rgba(var(--color-strong-text), 1); font-size: var(--text-body); font-weight: 600; }
+    .g-text-dim { fill: rgba(var(--color-ghost-edge), 1); font-size: var(--text-label); }
+    .g-node { fill: rgba(var(--color-desktop-raised), 1); stroke: rgba(var(--color-chrome-dim), 1); stroke-width: 1.5; }
+    .g-node-accent { fill: rgba(var(--color-desktop-raised), 1); stroke: rgba(var(--color-pink-text), 1); stroke-width: 2; }
+    .g-edge { fill: none; stroke: rgba(var(--color-chrome-dim), 1); stroke-width: 1.5; }
+    .g-arrow { fill: rgba(var(--color-chrome-dim), 1); }
+    .g-hit { fill: transparent; }
+    .g-hit:hover + .g-mark, .g-bar:hover .g-mark { fill: rgba(var(--color-chrome), 1); }
+    .g-tag { fill: rgba(var(--color-pink-text), 1); font-size: var(--text-label); font-weight: 700; }
+    .g-dot-label { fill: rgba(var(--color-ink), 1); font-size: var(--text-label); font-weight: 700; }
+  }
+
+  .graphic-data {
+    margin-top: 0.75rem;
+    font-size: var(--text-small);
+
+    summary {
+      cursor: pointer;
+      color: rgba(var(--color-pink-text), 1);
+    }
+
+    .table-scroll {
+      margin-top: 0.75rem;
+      margin-bottom: 0;
+    }
+  }
+}
+
+// Inside a paper window, wells turn into white insets with a hairline (like .w95-inset)
+.w95-window .markdown {
+  pre,
+  .graphic {
+    color: rgba(var(--color-text), 1);
+    background-color: rgba(var(--color-field), 1);
+    border-color: rgba(var(--color-hairline), 1);
+  }
+
+  .graphic {
+    .g-dot { stroke: rgba(var(--color-field), 1); }
+    .g-node,
+    .g-node-accent { fill: rgba(var(--color-face), 1); }
+    .g-edge { stroke: rgba(var(--color-text-dim), 1); }
+    .g-arrow { fill: rgba(var(--color-text-dim), 1); }
+    .g-hit:hover + .g-mark, .g-bar:hover .g-mark { fill: rgba(var(--color-chrome-dim), 1); }
+    .g-dot-label { fill: rgba(var(--color-field), 1); }
+  }
+
+  img { border-color: rgba(var(--color-hairline), 1); }
+}
+
+// The dated sources line under a post (ui/sources-line) keeps the post's reading measure, so it reads as the post's
+// footnote rather than a stray paragraph across the page
+.markdown + [data-facts-sources] { max-width: var(--measure-prose); }

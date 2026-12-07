@@ -1,0 +1,9 @@
+{
+  "name": "zenboard",
+  "version": "0.1.0",
+  "description": "Skills for Zenboard, a local kanban of your Claude Code sessions, skills, workflows and plans: start the board, work from a card, hand off to the next session, prioritize, and write multi-session plans.",
+  "author": { "name": "Gabe", "url": "https://gabezen.com" },
+  "homepage": "https://gabezen.com",
+  "license": "MIT",
+  "keywords": ["kanban", "claude-code", "sessions", "handoff", "plans"]
+}

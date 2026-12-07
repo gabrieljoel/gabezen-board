@@ -1,0 +1,18 @@
+{{- /* One phase of a workflow's steps on the tools page: its number in the run, title and detail, then its agents as
+  keys colored and drawn by their role (lib/tools.mjs ROLES). An agent of a named type is underlined and links to that
+  agent; ×n runs once per item.
+  Hovering or focusing a key opens its card (.flow-tip): the full label, what a named agent is, what the agent is told
+  (its prompt's opening) and what it hands back (its schema's required fields), all read from the files */ -}}
+<div class="flow-step">
+  <p class="flow-title"><span class="flow-n">{{ .n }}</span>{{ .title }}</p>
+  {{- with .detail }}<p class="flow-detail">{{ . }}</p>{{ end }}
+  {{- range .agents }}
+  {{- $face := printf "%s%s%s" (trim (partial (printf "icons/%s.html" .icon) .) "\n ") (.short | htmlEscape) (cond .many ` <b>×n</b>` "") }}
+  {{- $tip := partial "agent-tip.html" . }}
+  {{- if .agent_type }}
+  <a class="flow-agent typed" data-role="{{ .role }}" href="#agent-{{ .agent_type }}">{{ $face | safeHTML }}{{ $tip }}</a>
+  {{- else }}
+  <span class="flow-agent" data-role="{{ .role }}" tabindex="0">{{ $face | safeHTML }}{{ $tip }}</span>
+  {{- end }}
+  {{- end }}
+</div>

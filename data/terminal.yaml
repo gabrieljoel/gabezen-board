@@ -1,0 +1,27 @@
+# How the board opens a Claude Code session (lib/terminal.mjs: a card's Open key, `zenboard open`, the handoff skill):
+# the program to run and its arguments, with {dir} (the repo), {clean} (an `env -u ...` prefix that drops the opening
+# session's Claude Code variables, which would otherwise turn off the new session's transcript) and {command} (a claude
+# command built only from a checked session id or card slug, lib/cards.mjs openCommand) filled in.
+#
+# The default is macOS Terminal.app. Others, to paste in place of `open:` below:
+#
+# Ghostty 1.4+, a new tab in the front window:
+#   open: [osascript, -e, "on run argv\n tell application \"Ghostty\"\n set cfg to new surface configuration\n set initial working directory of cfg to item 1 of argv\n set initial input of cfg to (item 2 of argv) & \" \" & (item 3 of argv) & return\n if (count of windows) > 0 then\n new tab in front window with configuration cfg\n else\n new window with configuration cfg\n end if\n activate\n end tell\n end run", --, "{dir}", "{clean}", "{command}"]
+# iTerm2:
+#   open: [osascript, -e, "on run argv\n tell application \"iTerm\"\n create window with default profile command \"/bin/zsh -lc \" & quoted form of (\"cd \" & quoted form of (item 1 of argv) & \" && \" & (item 2 of argv) & \" \" & (item 3 of argv) & \"; exec zsh\")\n end tell\n end run", --, "{dir}", "{clean}", "{command}"]
+# Linux, GNOME Terminal:
+#   open: [gnome-terminal, "--working-directory={dir}", --, bash, -lc, "{clean} {command}; exec bash"]
+open:
+  - osascript
+  - -e
+  - |
+    on run argv
+      tell application "Terminal"
+        do script "cd " & quoted form of (item 1 of argv) & " && " & (item 2 of argv) & " " & (item 3 of argv)
+        activate
+      end tell
+    end run
+  - --
+  - "{dir}"
+  - "{clean}"
+  - "{command}"

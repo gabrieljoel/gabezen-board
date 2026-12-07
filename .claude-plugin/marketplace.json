@@ -1,0 +1,11 @@
+{
+  "name": "gabezen",
+  "owner": { "name": "Gabe", "url": "https://gabezen.com" },
+  "plugins": [
+    {
+      "name": "zenboard",
+      "source": "./plugin",
+      "description": "Skills for Zenboard: start the board, work from a card, hand off to the next session, prioritize, write multi-session plans."
+    }
+  ]
+}

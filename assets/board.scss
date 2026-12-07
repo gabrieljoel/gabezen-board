@@ -1,0 +1,1026 @@
+// The board's look. site/ holds the shared tokens, fonts, mixins and components (taken from the gabezen.com theme);
+// this file holds only how the board is laid out. Build it with `npm run build:css` into static/board.css.
+@import "site/tokens";
+@import "site/fonts";
+@import "site/components/mixins";
+@import "site/components/button";
+@import "site/components/window";
+@import "site/components/section";
+@import "site/components/nav";
+@import "site/markdown";  // a plan page's full plan reads as a site article (.plan-prose)
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  line-height: var(--leading-snug);
+  color: rgba(var(--color-on-desktop), 1);
+}
+
+input, button { font: inherit; }
+
+.field {
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  color: rgba(var(--color-text), 1);
+  background: rgba(var(--color-field), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  border-radius: var(--radius-window);
+
+  &:focus-visible { @include focus-ring; }
+}
+
+.link {
+  padding: 0;
+  font-size: var(--text-label);
+  color: rgba(var(--color-magenta), 1);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+  background: none;
+  border: 0;
+
+  &:focus-visible { @include focus-ring; }
+}
+
+.label { @include label-caps; color: rgba(var(--color-label), 1); }
+
+// --- The night band: the site's navbar (shared/navbar.html) with the board's pages and the new-idea box ------
+
+// As the site's: the navy night, a raised hairline under it, the logo then the links, the action at the right
+.topbar {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  padding: 1.25rem 1.5rem;
+  background: rgba(var(--color-desktop), 1);
+  border-bottom: 1px solid rgba(var(--color-desktop-raised), 1);
+}
+
+// The GABE keycap logo (layouts/_partials/logo.html), the height the site's nav gives it
+.logo { display: flex; flex: none; align-items: center; }
+.logo-word {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  color: rgba(var(--color-night-text), 1);
+  text-decoration: none;
+}
+.logo:focus-visible { @include focus-ring; }
+
+// The links (layouts/_partials/switch.html): the theme's .nav-link keys, spaced and sized as the site's nav has them
+.switch {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  .nav-link { display: block; font-size: var(--text-body); font-weight: 600; text-decoration: none; white-space: nowrap; }
+}
+
+#add { flex: 1; max-width: 40rem; margin-left: auto; }
+#add .field { width: 100%; font-size: var(--text-body); box-shadow: var(--shadow-button) var(--shadow-button) 0 rgba(var(--color-ink), 1); }
+
+// --- The ONE THING and Prioritize ------------------------------------------------------------
+
+main { padding: 1.5rem; }
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: center;
+  margin-bottom: 1.75rem;
+}
+
+.one-thing {
+  display: flex;
+  flex: 1 1 32rem;
+  gap: 0.75rem;
+  align-items: center;
+
+  label { @include folder-label; @include label-caps; padding: 0.35rem 0.6rem; white-space: nowrap; }
+  input { flex: 1; font-size: var(--text-body); font-weight: 600; }
+  &[data-one-thing-empty] input { border-style: dashed; }
+}
+
+.rank { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; }
+.rank .muted { color: rgba(var(--color-on-desktop-dim), 1); }
+
+.stale {
+  @include paper-chip;
+
+  padding: 0.15rem 0.5rem 0.15rem 0.6rem;
+  font-size: var(--text-label);
+  border-left: 0.35rem solid rgba(var(--color-caution), 1);
+}
+
+.htmx-indicator { display: none; }
+.htmx-request.htmx-indicator, .htmx-request .htmx-indicator { display: inline; }
+
+// A Prioritize or Consolidate run: the site's Win95 bar fills toward how long one usually takes (serve.mjs times
+// them), then turns caution orange when it runs long (static/board.js), so a stuck run is plain to see
+.htmx-request.run { display: inline-flex; gap: 0.5rem; align-items: center; }
+.run, .busy { font-variant-numeric: tabular-nums; }
+
+.run-bar {
+  display: inline-block;
+  width: 11rem;
+  height: 1.1rem;
+  padding: 0.125rem;
+  vertical-align: middle;
+  background: rgba(var(--color-field), 1);
+  border: 1px solid rgba(var(--color-ink), 1);
+
+  > span {
+    display: block;
+    width: 0;
+    height: 100%;
+    transition: width 1s linear; // one tick of the clock (TICK_MS in static/board.js)
+    @include w95-progress-fill;
+  }
+
+  .late & > span { @include w95-progress-fill(rgba(var(--color-caution), 1)); }
+}
+
+[data-prioritize]:disabled, [data-consolidate]:disabled { cursor: $cursor-hourglass; }
+
+// While Claude runs for the board (serve.mjs): what it runs and for how long, on every page until it's done
+.busy {
+  @include paper-chip;
+
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 1.25rem;
+  border-left: 0.35rem solid rgba(var(--color-caution), 1);
+}
+
+#flash:not(:empty) {
+  @include paper-chip;
+
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 1.25rem;
+  border-left: 0.35rem solid rgba(var(--color-red), 1);
+}
+
+// --- Columns ---------------------------------------------------------------------------------
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.column h2 {
+  @include folder-label;
+  @include label-caps;
+
+  display: inline-flex;
+  gap: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  margin: 0 0 0.75rem;
+
+  .count { color: rgba(var(--color-label), 1); }
+}
+
+.column-help { margin: -0.5rem 0 1rem; font-size: var(--text-label); color: rgba(var(--color-on-desktop-dim), 1); }
+
+
+// --- A card: paper, ink edge, hard shadow -------------------------------------------------------
+
+.card {
+  @include paper-context;
+
+  position: relative;
+  padding: 0.75rem 0.85rem 0.8rem;
+  margin-bottom: 0.9rem;
+  overflow-wrap: anywhere;
+  color: rgba(var(--color-text), 1);
+  background: rgba(var(--color-paper), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  border-radius: var(--radius-window);
+  box-shadow: var(--shadow-button) var(--shadow-button) 0 rgba(var(--color-ink), 1);
+
+  h3 { margin: 0; font-size: var(--text-small); font-weight: 700; line-height: var(--leading-snug); color: rgba(var(--color-ink), 1); }
+  p { margin: 0.35rem 0 0; }
+}
+
+// The card to do next is the active window: a pink tab, like the site's active title bar
+.card[data-star] {
+  margin-top: 1.6rem;
+  box-shadow: var(--shadow-window) var(--shadow-window) 0 rgba(var(--color-ink), 1);
+
+  .next-tab {
+    position: absolute;
+    bottom: 100%;
+    left: calc(-1 * var(--border-window));
+    padding: 0.1rem 0.6rem;
+    @include label-caps;
+
+    color: rgba(var(--color-ink), 1);
+    background: rgba(var(--color-pink), 1);
+    border: var(--border-window) solid rgba(var(--color-ink), 1);
+    border-bottom: 0;
+    border-radius: var(--radius-window) var(--radius-window) 0 0;
+  }
+}
+
+.why { color: rgba(var(--color-text-muted), 1); }
+.drop { color: rgba(var(--color-text-dim), 1); }
+.drop .label { margin-right: 0.35rem; }
+.waiting { color: rgba(var(--color-text-muted), 1); }
+
+.chip {
+  display: inline-block;
+  padding: 0 0.4rem;
+  margin-right: 0.35rem;
+  @include label-caps;
+
+  color: rgba(var(--color-ink), 1);
+  border: 1px solid rgba(var(--color-ink), 1);
+  border-radius: var(--radius-window);
+}
+.chip-ready { background: rgba(var(--color-green), 1); }
+
+// A card's label (data/labels.yaml names its tint): the site's kind tints, as colored folder tabs
+.label-chip { margin-bottom: 0.4rem; font-size: var(--text-glyph); }
+@each $tint in blue, amber, green, violet, teal, chrome {
+  .label-chip[data-tint="#{$tint}"] { background: rgba(var(--color-#{$tint}-tint), 1); }
+}
+.chip-wait { background: rgba(var(--color-chrome), 1); }
+
+.card details { margin-top: 0.5rem; }
+.card[hidden] { display: none; }
+.card details > summary { font-size: var(--text-label); color: rgba(var(--color-text-dim), 1); cursor: pointer; }
+.notes { font-size: var(--text-label); color: rgba(var(--color-text-muted), 1); }
+.notes h2 { margin: 0.6rem 0 0.2rem; font-size: var(--text-label); }
+.notes p { margin: 0.35rem 0; }
+.sessions { padding-left: 1.1rem; margin: 0.4rem 0; font-size: var(--text-label); }
+
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.7rem;
+
+  .btn-sm { min-height: 2rem; padding: 0.1rem 0.6rem; font-size: var(--text-label); }
+}
+
+// Open in Claude Code leads the keys: it's what a card is for
+.moves .open-key { flex-basis: 100%; justify-content: center; }
+
+.ask { display: inline-block; }
+.ask > summary { list-style: none; }
+.ask > summary::-webkit-details-marker { display: none; }
+// Open, a form takes the card's whole width on a line of its own, its fields sized to the card
+.ask[open] { display: block; flex-basis: 100%; min-width: 0; }
+.ask[open] form { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; }
+.ask[open] .field { width: 100%; min-width: 0; }
+.ask[open] form .btn { align-self: flex-start; }
+
+// A card shows its title, why it's ranked and what it waits on; its keys, notes and copy links open under the
+// pointer or the keyboard (chosen over always-on keys), easing open rather than popping in.
+// A touch screen has no hover: always open
+$ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); // fast start, soft landing: a card settling into place
+$reveal-height: 12rem; // taller than a card's keys and notes summary ever get
+
+@media (hover: hover) {
+  .card :is(.moves, details:not(.ask)) {
+    max-height: $reveal-height;
+    overflow: hidden;
+    transition: max-height var(--duration-normal) $ease-out, opacity var(--duration-fast) ease, margin var(--duration-normal) $ease-out;
+  }
+  .card:not(:hover, :focus-within) :is(.moves, details:not(.ask)) { max-height: 0; margin-top: 0; opacity: 0; }
+  .card:hover details:not(.ask)[open], .card:focus-within details:not(.ask)[open] { max-height: none; }
+  // An open form (Waiting on…, Merge into…) needs all its height: lift the cap so nothing is cut off
+  .card .moves:has(details[open]) { max-height: none; overflow: visible; }
+}
+
+// A move glides: htmx swaps #board in a view transition (layouts/home.html), each card named after its slug, so a
+// card slides from its old place to its new one. The rest of the page holds still rather than cross-fading
+::view-transition-group(*) { animation-duration: var(--duration-normal); animation-timing-function: $ease-out; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .card :is(.moves, details:not(.ask)), .run-bar > span { transition: none !important; }
+}
+
+// --- Suggested merges (Consolidate) -------------------------------------------------------------
+
+.column-tools { display: flex; gap: 0.5rem; align-items: center; margin: -0.5rem 0 0.9rem; }
+.column-tools .btn-sm { min-height: 1.9rem; padding: 0.1rem 0.6rem; font-size: var(--text-label); }
+
+.merges {
+  @include paper-context;
+
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 1rem;
+  background: rgba(var(--color-paper), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  border-radius: var(--radius-window);
+  box-shadow: var(--shadow-window) var(--shadow-window) 0 rgba(var(--color-ink), 1);
+}
+.merges-title { @include label-caps; margin: 0 0 0.5rem; color: rgba(var(--color-ink), 1); }
+.merges-title .muted { display: block; margin-top: 0.2rem; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.merge-group { padding: 0.6rem 0; border-top: 1px solid rgba(var(--color-hairline), 1); }
+.merge-group p { margin: 0 0 0.3rem; }
+.merge-group ul { margin: 0 0 0.5rem; padding-left: 1.1rem; font-size: var(--text-label); }
+.merges .muted, .merge-group .muted { color: rgba(var(--color-text-dim), 1); }
+
+// --- The filter bar (static/board.js) ---------------------------------------------------------
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  background: rgba(var(--color-desktop-band), 1);
+  border-bottom: var(--border-window) solid rgba(var(--color-ink), 1);
+
+  #search { flex: 0 1 22rem; }
+}
+.chip-group { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+// A chosen filter is ink with white text
+.filter-chip { padding: 0.15rem 0.5rem; font-size: var(--text-label); cursor: pointer; }
+.filter-chip[aria-pressed="true"] { color: rgba(var(--color-field), 1); background: rgba(var(--color-ink), 1); }
+.filter-chip:focus-visible { @include focus-ring; }
+
+.filtered { color: rgba(var(--color-magenta), 1); text-transform: none; letter-spacing: 0; }
+
+// Hidden cards (dropped, merged) show only when the filter bar's Hidden key is on (static/board.js)
+.hidden-cards {
+  @include paper-context;
+
+  display: none;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+  background: rgba(var(--color-paper), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  border-radius: var(--radius-window);
+
+  h2 { @include label-caps; margin: 0 0 0.25rem; color: rgba(var(--color-ink), 1); }
+  .column-help { margin: 0 0 0.5rem; }
+}
+body.show-hidden .hidden-cards { display: block; }
+.hidden-card { display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; padding: 0.4rem 0; border-top: 1px solid rgba(var(--color-hairline), 1); }
+.hidden-card .muted { color: rgba(var(--color-text-dim), 1); }
+#flash [data-undo] { margin-left: 0.5rem; }
+
+// Past a column's `shown`, a card waits off screen until a search or a chip finds it
+.card[data-overflow] { display: none; }
+body.filtering .card[data-overflow]:not([hidden]) { display: block; }
+
+// Done stays quiet: flat, no shadow
+.column[data-column="done"] .card { box-shadow: none; opacity: 0.85; }
+
+// --- The tools page (layouts/tools.html, static/tools.js) ---------------------------------------
+
+.tools {
+  display: grid;
+  grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.tool-list {
+  ul { padding: 0; margin: 0 0 1.25rem; list-style: none; }
+  h2 { margin: 0 0 0.4rem; font-size: inherit; }
+  h2 .count { @include label-caps; color: rgba(var(--color-on-desktop-dim), 1); }
+  [hidden] { display: none; }
+
+  // Each tool is a small card, like the board's: paper, ink edge, a hard shadow; the picked one is tinted
+  //
+  a {
+    @include paper-context;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    align-items: baseline;
+    padding: 0.45rem 0.6rem;
+    margin-bottom: 0.45rem;
+    color: rgba(var(--color-text), 1);
+    text-decoration: none;
+    background: rgba(var(--color-paper), 1);
+    border: var(--border-window) solid rgba(var(--color-ink), 1);
+    border-radius: var(--radius-window);
+    box-shadow: var(--shadow-button) var(--shadow-button) 0 rgba(var(--color-ink), 1);
+
+    &:focus-visible { @include focus-ring; }
+    &[aria-current] { background: rgba(var(--color-blue-tint), 1); }
+  }
+
+  .tool-name { flex: 1; font-weight: 700; color: rgba(var(--color-ink), 1); overflow-wrap: anywhere; }
+  .kind { color: rgba(var(--color-text-dim), 1); }
+  // What the tool does, cut to two lines; the pane has all of it
+  .row-what {
+    display: -webkit-box;
+    flex-basis: 100%;
+    overflow: hidden;
+    font-size: var(--text-label);
+    color: rgba(var(--color-text-muted), 1);
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .none { color: rgba(var(--color-on-desktop-dim), 1); }
+}
+
+.kind { @include label-caps; font-size: var(--text-glyph); }
+.warn { font-weight: 700; color: rgba(var(--color-magenta), 1); }
+
+.tool-detail {
+  @include paper-context;
+
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  padding: 1rem 1.25rem;
+  overflow-y: auto;
+  color: rgba(var(--color-text), 1);
+  background: rgba(var(--color-paper), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  border-radius: var(--radius-window);
+  box-shadow: var(--shadow-window) var(--shadow-window) 0 rgba(var(--color-ink), 1);
+
+  .kind { color: rgba(var(--color-label), 1); }
+  .muted { color: rgba(var(--color-text-dim), 1); }
+  code, pre { font-size: var(--text-label); }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+// The tool the URL's #id names shows (static/tools.js); with none, the intro does
+.tool { display: none; }
+.tool[data-current] { display: block; }
+.tool-detail:has(.tool[data-current]) .tool-intro { display: none; }
+
+.tool {
+  h2 { margin: 0.2rem 0 0.5rem; font-size: var(--text-lead); color: rgba(var(--color-ink), 1); }
+  .what { margin: 0 0 0.75rem; font-size: var(--text-body); }
+  dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.5rem 1rem; margin: 0; }
+  dt { @include label-caps; padding-top: 0.15rem; color: rgba(var(--color-label), 1); }
+  dd { margin: 0; }
+  .args { margin: 0.4rem 0 0; }
+  .phases { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; padding-left: 1.1rem; margin: 0; }
+  :is(.links, .tool-twin) a { color: rgba(var(--color-magenta), 1); }
+}
+
+// A workflow's steps (layouts/_partials/step.html) on the night (.night flips the text tokens), the hours its agents
+// work: numbered stations left to right, wrapping, each agent a lavender key with its role's icon; a workflow it calls
+// is a dashed group across the row
+$flow-station: 10.5rem;
+
+// The diagram takes the pane's whole width, under its Steps label
+.tool dd:has(> .flow) { grid-column: 1 / -1; }
+
+.flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min($flow-station, 100%), 1fr));
+  gap: 1.25rem 1rem;
+  padding: 0.9rem;
+  color: rgba(var(--color-on-desktop), 1);
+  background: rgba(var(--color-desktop), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  border-radius: var(--radius-window);
+  box-shadow: var(--shadow-window) var(--shadow-window) 0 rgba(var(--color-ink), 1);
+}
+
+.flow-group {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: inherit;
+  gap: 1rem;
+  padding: 0.6rem 0.7rem 0.8rem;
+  border: 1px dashed rgba(var(--color-lavender-text), 1);
+  border-radius: var(--radius-window);
+}
+
+.flow-cap {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--text-label);
+  color: rgba(var(--color-lavender-text), 1);
+
+  a, strong { font-weight: 700; color: rgba(var(--color-pink-text), 1); }
+  a:focus-visible { @include focus-ring; }
+}
+
+.flow-step { position: relative; display: flex; flex-direction: column; gap: 0.35rem; }
+// The arrow to the next station; a row's last one points on to the next row
+.flow-step:not(:last-child)::after {
+  position: absolute;
+  top: 0;
+  right: -0.9rem;
+  font-weight: 700;
+  color: rgba(var(--color-lavender-text), 1);
+  content: "→";
+}
+
+.flow-title { display: flex; gap: 0.4rem; align-items: center; margin: 0; font-weight: 700; color: rgba(var(--color-strong-text), 1); }
+.flow-n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  font-size: var(--text-label);
+  color: rgba(var(--color-ink), 1);
+  background: rgba(var(--color-chrome), 1);
+  border-radius: 50%;
+}
+.flow-detail { margin: 0 0 0.15rem; font-size: var(--text-label); line-height: var(--leading-snug); color: rgba(var(--color-on-desktop-dim), 1); }
+
+// A key like ui/keycap's, flattened to a row: lavender, an ink edge, a bottom bevel and a hard shadow
+.flow-agent {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.25rem 0.5rem 0.4rem;
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: rgba(var(--color-ink), 1);
+  text-decoration: none;
+  background: rgba(var(--role-tint), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  border-radius: var(--radius-keycap);
+  box-shadow: inset 0 -0.25rem 0 rgba(var(--role), 1), var(--shadow-button) var(--shadow-button) 0 rgba(var(--color-ink), 1);
+
+  svg { flex: none; width: 1.05rem; height: 1.05rem; }
+  // The duotone tint takes the role's full color, the key its pale tint
+  .icon-tint { fill: rgba(var(--role), 1); }
+  b { margin-left: auto; }
+  &.typed:focus-visible { @include focus-ring; }
+}
+
+// A key's role (lib/tools.mjs ROLES) as a kind color: the pale tint fills the key, the full color its bevel and icon.
+// Kind colors on the navy break the design rule "Night is quiet, day is in color"; the board is never deployed, and here
+// the colors tell six kinds of agent apart at a glance
+$flow-roles: (find: blue, decide: violet, make: amber, check: green, fix: teal, watch: chrome);
+.flow [data-role] { --role: var(--color-chrome-dim); --role-tint: var(--color-chrome); }
+@each $role, $hue in $flow-roles {
+  .flow [data-role="#{$role}"] { --role: var(--color-#{$hue}); --role-tint: var(--color-#{$hue}-tint); }
+}
+// A named agent's key links to it, so its name is underlined like a link
+.flow .typed { text-decoration: underline dotted; text-underline-offset: 0.2em; }
+
+// The legend over the steps: each role's key in small, then the marks the run uses
+.flow-legend {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0.4rem 1.1rem;
+  align-items: center;
+  padding-bottom: 0.7rem;
+  margin: 0;
+  font-size: var(--text-label);
+  color: rgba(var(--color-on-desktop-muted), 1);
+  border-bottom: 1px dashed rgba(var(--color-on-desktop-dim), 1);
+
+  > span { display: inline-flex; gap: 0.4rem; align-items: center; }
+  .icon-tint { fill: rgba(var(--role), 1); }
+}
+.flow-swatch {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: rgba(var(--color-ink), 1);
+  background: rgba(var(--role-tint), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  border-radius: var(--radius-keycap);
+  box-shadow: inset 0 -0.15rem 0 rgba(var(--role), 1);
+
+  svg { width: 1rem; height: 1rem; }
+}
+.flow-mark { font-weight: 700; color: rgba(var(--color-on-desktop), 1); }
+.tool-tags { margin: 0; }
+.tool-twin { margin: -0.25rem 0 0.75rem; font-size: var(--text-label); color: rgba(var(--color-text-dim), 1); }
+.tool-warning { padding: 0.4rem 0.6rem; margin: 0 0 0.75rem; border: 1px dashed rgba(var(--color-magenta), 1); }
+.tool-body { margin-top: 1rem; }
+.tool-body > summary { font-size: var(--text-label); color: rgba(var(--color-text-dim), 1); cursor: pointer; }
+
+// --- Plans (lib/plans.mjs): a card's plan key, the plans to set up, and a plan's page (layouts/plans/single.html) ---
+
+// The four color roles of a plan's page and key, each named once here: change one and every rule follows. Green for
+// done and amber for waiting are a board-only exception to the design rule "One role per hue" (status is red and orange
+// there); the board is never deployed, and here they tell done from waiting at a glance (plan D6). The next step is
+// ink with white text, as a chosen filter is, since pink never marks a state; pink is only the Up next card's title
+// tab and its copy key
+.plan-page, .plan-key {
+  --plan-next: var(--color-ink);
+  --plan-waiting: var(--color-amber-tint);
+  --plan-done: var(--color-green-tint);
+  --plan-step: var(--color-blue-tint);
+}
+
+// The key under a card's title: a dashed folder edge, so it reads as a document the card points to, not a button
+.plan-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.45rem;
+  align-items: center;
+  padding: 0.3rem 0.5rem;
+  margin-top: 0.45rem;
+  font-size: var(--text-label);
+  color: rgba(var(--color-text-muted), 1);
+  text-decoration: none;
+  border: 1px dashed rgba(var(--color-ink), 1);
+  border-radius: var(--radius-window);
+
+  &:hover { background: rgba(var(--plan-step), 1); }
+  &:focus-visible { @include focus-ring; }
+  .plan-word { @include label-caps; font-size: var(--text-glyph); color: rgba(var(--color-ink), 1); }
+  .plan-status { font-weight: 700; color: rgba(var(--color-ink), 1); }
+}
+// One dot per step: done filled, next in ink, to come an empty ring
+.plan-dots {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+
+  span { width: 0.55rem; height: 0.55rem; border: 1px solid rgba(var(--color-ink), 1); border-radius: 50%; }
+  [data-dot="done"] { background: rgba(var(--plan-done), 1); border-color: rgba(var(--color-green-text), 1); }
+  [data-dot="next"] { background: rgba(var(--plan-next), 1); }
+}
+.plan-waiting-mark { padding: 0 0.35rem; font-weight: 700; color: rgba(var(--color-ink), 1); background: rgba(var(--plan-waiting), 1); border-radius: var(--radius-window); }
+
+.loose-plans {
+  @include paper-context;
+
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+  background: rgba(var(--color-paper), 1);
+  border: 1px dashed rgba(var(--color-magenta), 1);
+  border-radius: var(--radius-window);
+
+  h2 { @include label-caps; margin: 0 0 0.25rem; color: rgba(var(--color-ink), 1); }
+  .column-help { margin: 0 0 0.5rem; }
+  .muted { color: rgba(var(--color-text-dim), 1); }
+  a { color: rgba(var(--color-magenta), 1); }
+}
+
+.plan { max-width: 66rem; }
+.plan-sheet {
+  @include paper-context;
+
+  padding: 1.25rem 1.5rem;
+  color: rgba(var(--color-text), 1);
+  background: rgba(var(--color-paper), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  border-radius: var(--radius-window);
+  box-shadow: var(--shadow-window) var(--shadow-window) 0 rgba(var(--color-ink), 1);
+
+  .muted { color: rgba(var(--color-text-dim), 1); }
+  a { color: rgba(var(--color-magenta), 1); }
+  code { font-size: var(--text-label); }
+  ul:not([class]) { padding-left: 1.1rem; margin: 0; }
+}
+.plan-sheet .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.plan-label { @include label-caps; margin: 0 0 0.4rem; color: rgba(var(--color-ink), 1); }
+
+// The header: status badge and card, the title, then the summary in large text
+.plan-meta { margin: 0; color: rgba(var(--color-text-dim), 1); }
+.plan-badge {
+  @include label-caps;
+
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  margin-right: 0.25rem;
+  color: rgba(var(--color-ink), 1);
+  background: rgba(var(--color-chrome-tint), 1);
+  border: 1px solid rgba(var(--color-ink), 1);
+  border-radius: 999px;
+
+  &[data-plan-status="done"] { background: rgba(var(--plan-done), 1); }
+}
+.plan-head h1 { margin: 0.35rem 0 0.4rem; font-family: var(--font-display); font-size: var(--text-h3); font-weight: 400; line-height: 1.15; color: rgba(var(--color-ink), 1); }
+.plan-summary { max-width: 46rem; margin: 0; font-size: var(--text-lead); line-height: var(--leading-snug); color: rgba(var(--color-text), 1); }
+.plan-alert {
+  padding: 0.5rem 0.75rem;
+  margin-top: 1rem;
+  border: 1px dashed rgba(var(--color-red-text), 1);
+  border-radius: var(--radius-window);
+
+  p { margin: 0.25rem 0 0; font-size: var(--text-label); }
+  ul + ul { margin-top: 0.4rem; }
+}
+.plan-old { padding: 0.6rem 0.9rem; margin: 1.25rem 0 0; background: rgba(var(--color-chrome-tint), 1); border-radius: var(--radius-window); }
+
+// The row of dots: one per step, a diamond for each decision holding one up, joined by a dashed line. On a narrow
+// screen the row scrolls inside its band, never the page
+.plan-row {
+  display: flex;
+  padding: 1rem 0.5rem 0.85rem;
+  margin: 1.25rem 0 0;
+  overflow-x: auto;
+  list-style: none;
+  background: rgba(var(--color-chrome-tint), 1);
+  border-radius: var(--radius-window);
+
+  li {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 0.45rem;
+    align-items: center;
+    min-width: 6rem;
+    padding: 0 0.25rem;
+    text-align: center;
+  }
+  li + li::before {
+    position: absolute;
+    top: 1.1rem;
+    right: calc(50% + 1.6rem);
+    left: calc(-50% + 1.6rem);
+    content: "";
+    border-top: 2px dashed rgba(var(--color-text-dim), 1);
+  }
+}
+.row-mark {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  font-weight: 700;
+  color: rgba(var(--color-ink), 1);
+  background: rgba(var(--color-paper), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  border-radius: 50%;
+}
+.row-label {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-label);
+  line-height: 1.25;
+  color: rgba(var(--color-text-dim), 1);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.row-step[data-done] .row-mark { color: rgba(var(--color-green-text), 1); background: rgba(var(--plan-done), 1); border-color: rgba(var(--color-green-text), 1); }
+.row-step[data-done] .row-label { color: rgba(var(--color-green-text), 1); }
+.row-step[data-next] .row-mark { color: rgba(var(--color-field), 1); background: rgba(var(--plan-next), 1); }
+.row-step[data-next] .row-label, .row-gate .row-label { font-weight: 700; color: rgba(var(--color-ink), 1); }
+// A decision: a diamond in the waiting color, its ? kept upright
+.row-gate .row-mark {
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0.3rem 0;
+  background: rgba(var(--plan-waiting), 1);
+  border-radius: 0.2rem;
+  transform: rotate(45deg);
+
+  span { font-size: var(--text-label); transform: rotate(-45deg); }
+}
+
+// The next step beside what's waiting on you
+.plan-now { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.25rem; align-items: stretch; margin-top: 1.25rem; }
+.plan-now > :only-child { grid-column: 1 / -1; }
+.plan-window {
+  overflow: clip;
+  background: rgba(var(--color-paper), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  border-radius: var(--radius-window);
+
+  h2, h3 { margin: 0 0 0.3rem; font-size: var(--text-body); color: rgba(var(--color-ink), 1); }
+  p { margin: 0; }
+}
+.plan-bar {
+  @include label-caps;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  justify-content: space-between;
+  padding: 0.35rem 0.85rem;
+  color: rgba(var(--color-ink), 1);
+  background: rgba(var(--plan-step), 1);
+  border-bottom: var(--border-window) solid rgba(var(--color-ink), 1);
+}
+.plan-window-body { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.75rem 0.85rem 0.85rem; }
+.plan-done-when {
+  padding-top: 0.45rem;
+  margin-top: 0.2rem;
+  font-size: var(--text-label);
+  color: rgba(var(--color-text-dim), 1);
+  border-top: 1px dashed rgba(var(--color-hairline), 1);
+
+  span { color: rgba(var(--color-green-text), 1); }
+}
+.plan-up-next {
+  box-shadow: var(--shadow-window) var(--shadow-window) 0 rgba(var(--color-ink), 1);
+
+  .plan-bar { background: rgba(var(--color-pink), 1); }
+  h2 { font-size: var(--text-lead); }
+  // A long card slug is cut short on the key; the whole command is what it copies
+  .plan-copy { display: block; align-self: flex-start; max-width: 100%; margin-top: 0.4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+.plan-waiting {
+  padding: 0.75rem 0.9rem;
+  background: rgba(var(--plan-waiting), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  border-radius: var(--radius-window);
+
+  p { margin: 0; }
+  li + li { margin-top: 0.35rem; }
+  .muted { color: rgba(var(--color-text-muted), 1); }
+  &[data-plan-waiting="none"] { background: rgba(var(--color-paper), 1); }
+}
+
+// Every other step as a small window: who does it on its title bar, or Done
+.plan-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; padding: 0; margin: 1.25rem 0 0; list-style: none; }
+.plan-card[data-done] {
+  .plan-bar { color: rgba(var(--color-green-text), 1); background: rgba(var(--plan-done), 1); }
+  .plan-window-body { color: rgba(var(--color-text-dim), 1); }
+}
+
+// The settled decisions, as chips in the done color
+.plan-decided {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  margin-top: 1.25rem;
+
+  .plan-label { margin: 0; color: rgba(var(--color-label), 1); }
+  .plan-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; margin: 0; list-style: none; }
+  li {
+    @include label-caps;
+
+    padding: 0.1rem 0.6rem;
+    color: rgba(var(--color-green-text), 1);
+    background: rgba(var(--plan-done), 1);
+    border: 1px solid rgba(var(--color-green-text), 1);
+    border-radius: 999px;
+  }
+}
+
+.plan-drift { margin-top: 1rem; font-size: var(--text-label); }
+.plan-drift > summary { color: rgba(var(--color-text-dim), 1); cursor: pointer; }
+.plan-full { margin-top: 1.25rem; }
+.plan-full > summary { font-weight: 700; color: rgba(var(--color-magenta), 1); cursor: pointer; }
+.plan-full > summary .muted { font-size: var(--text-label); font-weight: 400; }
+// The plan itself reads like a site article: the prose is the theme's .markdown (blog type, the reading measure,
+// pink-text list markers), with the contents list (layouts/plans/single.html) beside it and sticky while you read
+$plan-toc-width: 13rem;
+.plan-sheet .plan-body {
+  display: grid;
+  grid-template-columns: minmax(0, var(--measure-prose)) $plan-toc-width;
+  gap: 1.5rem 4rem;
+  justify-content: start;
+  padding-top: 1.5rem;
+  margin-top: 1.25rem;
+  border-top: var(--border-window) solid rgba(var(--color-ink), 1);
+}
+.plan-prose {
+  grid-row: 1;
+  grid-column: 1;
+  text-wrap: pretty;
+
+  // .plan-sheet's small code chips are for its windows; here code reads at the article's size, in the code font
+  code {
+    font-family: var(--font-mono);
+    font-size: var(--text-code);
+    overflow-wrap: anywhere;
+    background: rgba(var(--color-chrome-tint), 1);
+    border-radius: var(--radius-window);
+  }
+  h2 { scroll-margin-top: 1rem; }
+  // The list beside it replaces the plan's typed Contents section
+  h2#contents, h2#contents + :is(ol, ul) { display: none; }
+  // The opening block's labels (Goal:, Why:, Status:) as small caps on their own line; bold lead-ins further down stay bold
+  > p:not(h2 ~ p) > strong:first-child { @include label-caps; display: block; margin-bottom: 0.2rem; color: rgba(var(--color-label), 1); }
+  th { font-weight: 700; color: rgba(var(--color-ink), 1); }
+}
+.plan-num { color: rgba(var(--color-label), 1); }
+.plan-toc {
+  position: sticky;
+  top: 1.5rem;
+  grid-row: 1;
+  grid-column: 2;
+  align-self: start;
+  padding-left: 1rem;
+  font-size: var(--text-small);
+  line-height: var(--leading-snug);
+  border-left: 2px solid rgba(var(--color-hairline), 1);
+
+  ol { display: grid; gap: 0.45rem; padding: 0; margin: 0; list-style: none; }
+  a { color: rgba(var(--color-text-dim), 1); text-decoration: none; }
+  a:hover { color: rgba(var(--color-magenta), 1); }
+  // The section in view (static/plan-toc.js): a link, so magenta, with the rail drawn beside it
+  a[aria-current] { font-weight: 700; color: rgba(var(--color-magenta), 1); }
+  li:has(> a[aria-current]) { padding-left: calc(1rem - 2px); margin-left: calc(-1rem - 2px); border-left: 2px solid rgba(var(--color-magenta), 1); }
+  a:focus-visible { @include focus-ring; }
+}
+.plan-toc-title { @include label-caps; margin: 0 0 0.6rem; color: rgba(var(--color-label), 1); }
+
+@media (max-width: 1100px) {
+  .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; gap: 0.75rem; padding: 0.75rem 1rem; }
+  main { padding: 1rem; }
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .one-thing { flex-wrap: wrap; }
+  .tools { grid-template-columns: minmax(0, 1fr); }
+  .tool-detail { position: static; max-height: none; }
+  .flow-step::after { display: none; }  // one station per row, so the order is the reading order
+  .args-fields li { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+  .plan-sheet { padding: 1rem; }
+  .plan-now { grid-template-columns: minmax(0, 1fr); }
+}
+// Too narrow for the list beside the plan: it sits above it, not sticky
+@media (max-width: 1100px) {
+  .plan-sheet .plan-body { grid-template-columns: minmax(0, var(--measure-prose)); }
+  .plan-toc { position: static; grid-column: 1; }
+  .plan-prose { grid-row: 2; }
+}
+
+// An agent key's hover card (layouts/_partials/agent-tip.html): paper over the night, opening under the key on hover
+// or focus; static/tools.js flips it to the key's right edge when it would run past the pane
+.flow-agent { position: relative; cursor: help; }
+.flow-agent:focus-visible { @include focus-ring; }
+
+.flow-tip {
+  @include paper-context;
+
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  left: 0;
+  z-index: 5;
+  display: none;
+  flex-direction: column;
+  gap: 0.45rem;
+  width: 19rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.6rem 0.75rem;
+  font-weight: 400;
+  line-height: var(--leading-snug);
+  color: rgba(var(--color-text), 1);
+  white-space: normal;
+  cursor: auto;
+  background: rgba(var(--color-paper), 1);
+  border: var(--border-window) solid rgba(var(--color-ink), 1);
+  border-radius: var(--radius-window);
+  box-shadow: var(--shadow-window) var(--shadow-window) 0 rgba(var(--color-ink), 1);
+
+  &.flip { right: 0; left: auto; }
+  .muted { color: rgba(var(--color-text-dim), 1); }
+  .label { display: block; margin-bottom: 0.1rem; }
+}
+.flow-agent:is(:hover, :focus-visible) .flow-tip { display: flex; }
+.flow-tip-head code { font-weight: 700; color: rgba(var(--color-ink), 1); }
+
+// Code inside the pane's prose: a light lavender chip, so a path reads apart from the words around it
+.tool :is(.args, .notes, .flow-tip) code {
+  padding: 0.05rem 0.3rem;
+  font-size: var(--text-label);
+  overflow-wrap: anywhere;
+  background: rgba(var(--color-chrome-tint), 1);
+  border-radius: var(--radius-window);
+}
+
+// How to call it (layouts/tools.html): each args block a group of rows, a name with its tags beside what it is
+.args { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.6rem; }
+.args-block + .args-block { padding-top: 0.75rem; border-top: 1px dashed rgba(var(--color-ink), 1); }
+.args-block p { margin: 0.4rem 0 0; }
+.args-lead { @include label-caps; color: rgba(var(--color-label), 1); }
+.args-fields {
+  padding: 0;
+  margin: 0.3rem 0 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(9rem, max-content) minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid rgba(var(--color-chrome), 1);
+  }
+  li:last-child { border-bottom: 0; }
+}
+.tool .args-key code { font-weight: 700; color: rgba(var(--color-ink), 1); background: rgba(var(--color-chrome), 1); }
+.args-mode { margin-top: 0; font-weight: 700; color: rgba(var(--color-ink), 1); }
+.args-mode code { font-size: var(--text-small); }
+// Optional is most arguments, so it's quiet; required is the one to notice
+.args-tag { font-size: var(--text-label); color: rgba(var(--color-text-dim), 1); }
+.args-tag.required { @include label-caps; color: rgba(var(--color-magenta), 1); }
+
+// How it works: the header comment as readable paragraphs
+.tool-body .notes p { max-width: 70ch; margin: 0.5rem 0; font-size: var(--text-body); }
+
+// The global board: the project a card is about, beside its label, in mono so it reads as a folder name
+.project-chip {
+  margin-left: 0.25rem;
+  font-family: var(--font-mono);
+  text-transform: none;
+  letter-spacing: 0;
+  background: rgba(var(--color-field), 1);
+}
