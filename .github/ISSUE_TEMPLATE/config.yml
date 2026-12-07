@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: How the board works
+    url: https://github.com/gabrieljoel/gabezen-board/blob/main/docs/board.md
+    about: Columns, session sync, the global board, the Tools page, plans and every config file.
+  - name: Report a security problem
+    url: https://github.com/gabrieljoel/gabezen-board/security/policy
+    about: Please report security problems privately, never in a public issue.

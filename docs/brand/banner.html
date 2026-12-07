@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- The README's banner and the repo's social preview: open at 1280x640 and screenshot (docs/brand/README.md). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zenboard banner</title>
+<style>
+  @font-face { font-family: Inter; font-weight: 100 900; src: url('../../static/fonts/Inter-Variable-latin.woff2') format('woff2'); }
+  @font-face { font-family: 'JetBrains Mono'; font-weight: 100 800; src: url('../../static/fonts/JetBrainsMono-Variable-latin.woff2') format('woff2'); }
+  :root {
+    --night: #1E2136; --night-text: #F5F6FA; --desk: #F6F3EC; --ink: #0F1022; --paper: #F7F7FB;
+    --chrome: #C4C8E8; --pink: #FFAEFA; --magenta: #A8247F; --muted: #3A3E5C; --green: #68C685; --amber: #FBBF45;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1280px; height: 640px; overflow: hidden; font-family: Inter, sans-serif; color: var(--ink);
+    background: var(--desk) radial-gradient(rgba(15,16,34,.13) 1px, transparent 1.2px) 0 0 / 18px 18px; }
+  .band { height: 64px; background: var(--night); display: flex; align-items: center; padding: 0 48px; gap: 28px;
+    border-bottom: 2px solid var(--ink); }
+  .mark { font-family: 'JetBrains Mono'; font-weight: 700; font-size: 22px; letter-spacing: .04em; color: var(--night-text); }
+  .tab { font-weight: 600; font-size: 17px; color: var(--night-text); }
+  .tab.on { background: var(--paper); color: var(--magenta); padding: 6px 12px; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+  .by { margin-left: auto; font-family: 'JetBrains Mono'; font-size: 15px; color: var(--chrome); }
+  main { display: grid; grid-template-columns: 560px 1fr; gap: 40px; padding: 48px 0 0 48px; }
+  h1 { font-size: 44px; line-height: 1.06; letter-spacing: -.02em; font-weight: 800; }
+  h1 em { font-style: normal; color: var(--magenta); display: block; margin-top: 10px; }
+  p.sub { margin-top: 22px; font-size: 20px; line-height: 1.45; color: var(--muted); }
+  .keys { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .key { font-family: 'JetBrains Mono'; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
+    padding: 7px 12px; border: 2px solid var(--ink); background: var(--chrome); box-shadow: 3px 3px 0 var(--ink); }
+  .key.pink { background: var(--pink); }
+  .key.green { background: #C9EBD3; }
+  .window { width: 720px; border: 2px solid var(--ink); background: var(--paper); box-shadow: 8px 8px 0 var(--ink); }
+  .title { height: 34px; background: var(--chrome); border-bottom: 2px solid var(--ink); display: flex; align-items: center;
+    padding: 0 12px; gap: 8px; font-family: 'JetBrains Mono'; font-size: 13px; font-weight: 600; }
+  .title i { width: 12px; height: 12px; border: 2px solid var(--ink); background: var(--paper); display: inline-block; }
+  .title span { margin-left: 8px; }
+  .shot { height: 470px; overflow: hidden; }
+  .shot img { width: 1100px; display: block; margin: -2px 0 0 -2px; }
+</style>
+</head>
+<body>
+  <div class="band"><span class="mark">Zenboard</span><span class="tab on">Board</span><span class="tab">Tools</span><span class="by">free &amp; open source · gabezen.com</span></div>
+  <main>
+    <div>
+      <h1>Every Claude Code session on one kanban board.<em>It moves the cards for you.</em></h1>
+      <p class="sub">Start a session and it gets a card. Pick any card back up in one click, right where it stopped.</p>
+      <div class="keys"><span class="key pink">MIT licensed</span><span class="key">Runs on your machine</span><span class="key green">Every project</span></div>
+    </div>
+    <div class="window"><div class="title"><i></i><i></i><span>localhost:1317</span></div><div class="shot"><img src="../img/board.png" alt=""></div></div>
+  </main>
+</body>
+</html>

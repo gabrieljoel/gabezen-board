@@ -1,0 +1,33 @@
+name: Feature idea
+description: Suggest a change to Zenboard
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: "Zenboard stays small on purpose. Please read [what fits and what doesn't](https://github.com/gabrieljoel/gabezen-board/blob/main/CONTRIBUTING.md#what-fits) first, so we don't spend time on something that won't be merged."
+  - type: textarea
+    id: problem
+    attributes:
+      label: Which problem does it solve?
+      description: What were you trying to do, and what got in the way? Describe the problem before the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The smallest version that would solve it
+      description: A key, a column, a command, a setting? The fewer new concepts, the better its chances.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: I read "What fits" and "What doesn't fit" in CONTRIBUTING.md, and this isn't on the "doesn't fit" list
+          required: true
+        - label: I'd like to build it myself

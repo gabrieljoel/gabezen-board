@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- The README's "how it works" strip: open at 1280x300 and screenshot (docs/brand/README.md). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zenboard flow</title>
+<style>
+  @font-face { font-family: Inter; font-weight: 100 900; src: url('../../static/fonts/Inter-Variable-latin.woff2') format('woff2'); }
+  @font-face { font-family: 'JetBrains Mono'; font-weight: 100 800; src: url('../../static/fonts/JetBrainsMono-Variable-latin.woff2') format('woff2'); }
+  :root { --desk: #F6F3EC; --ink: #0F1022; --paper: #F7F7FB; --chrome: #C4C8E8; --pink: #FFAEFA; --magenta: #A8247F; --muted: #3A3E5C; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1280px; height: 300px; overflow: hidden; font-family: Inter, sans-serif; color: var(--ink); padding: 40px 40px 0;
+    background: var(--desk) radial-gradient(rgba(15,16,34,.13) 1px, transparent 1.2px) 0 0 / 18px 18px; }
+  .row { display: flex; align-items: stretch; gap: 0; }
+  .step { flex: 1; border: 2px solid var(--ink); background: var(--paper); box-shadow: 5px 5px 0 var(--ink); }
+  .step .bar { font-family: 'JetBrains Mono'; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    padding: 7px 12px; border-bottom: 2px solid var(--ink); background: var(--chrome); }
+  .step.pink .bar { background: var(--pink); }
+  .step.green .bar { background: #C9EBD3; }
+  .step.amber .bar { background: #FDE2A6; }
+  .step .body { padding: 14px 14px 16px; }
+  .step b { display: block; font-size: 19px; line-height: 1.2; }
+  .step p { margin-top: 8px; font-size: 15px; line-height: 1.4; color: var(--muted); }
+  code { font-family: 'JetBrains Mono'; font-size: 14px; background: #E6E7F1; padding: 1px 5px; border: 1px solid #DCDEEB; }
+  .arrow { width: 44px; display: flex; align-items: center; justify-content: center; font: 700 26px 'JetBrains Mono'; color: var(--magenta); }
+  .loop { margin: 30px 0 0 auto; width: max-content; font-size: 16px; color: var(--muted); }
+  .loop strong { color: var(--magenta); }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="step"><div class="bar">1 · You work</div><div class="body"><b>Start a Claude Code session</b><p>In any project, the way you already do. Nothing to type into the board.</p></div></div>
+    <div class="arrow">→</div>
+    <div class="step amber"><div class="bar">2 · It's a card</div><div class="body"><b>The session gets a card</b><p>Titled from your first prompt, tagged with its project, in Doing.</p></div></div>
+    <div class="arrow">→</div>
+    <div class="step pink"><div class="bar">3 · Hand it off</div><div class="body"><b><code>/handoff</code> saves the next step</b><p>A checked prompt lands on the card, and the next session opens on it.</p></div></div>
+    <div class="arrow">→</div>
+    <div class="step green"><div class="bar">4 · Done</div><div class="body"><b><code>/ship</code> moves it to Done</b><p>A card nobody touched for a week goes there too.</p></div></div>
+  </div>
+  <p class="loop">Come back tomorrow: <strong>Open in Claude Code</strong> resumes the card's latest session, right where it stopped.</p>
+</body>
+</html>

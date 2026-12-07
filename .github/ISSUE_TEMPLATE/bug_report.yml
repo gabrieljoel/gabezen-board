@@ -1,0 +1,50 @@
+name: Bug report
+description: Something on the board, the zenboard command or a skill doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for reporting. A security problem goes to the [security policy](https://github.com/gabrieljoel/gabezen-board/security/policy) instead, never here. Keep anything private (card text, session content, paths you'd rather not share) out of this form."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The commands you ran or the buttons you pressed, in order. `npm run demo` gives a sample board you can reproduce on.
+      placeholder: |
+        1. zenboard init --global
+        2. zenboard serve
+        3. Press Open in Claude Code on a card
+    validations:
+      required: true
+  - type: dropdown
+    id: board
+    attributes:
+      label: Which board
+      options: [The global board (~/.zenboard), A repo board (.board/), Both, Not sure]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `zenboard --version`, `node --version`, `hugo version` and `claude --version`
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS and terminal
+      placeholder: macOS 15, Ghostty
+  - type: textarea
+    id: logs
+    attributes:
+      label: Errors or logs
+      description: The board's error page, the server's output, or what the command printed.
+      render: text
