@@ -81,6 +81,6 @@ The first day, importing the repo's past sessions turned 157 of its 187 sessions
 
 ## Tests that can fail
 
-**The choice:** over 260 tests run against temporary boards in a few seconds. A browser flow (`npm run flow`) clicks through a real page against a fake Claude. A mutation run (`npm run mutants`) breaks the code one line at a time and lists any break no test caught.
+**The choice:** over 280 tests run against temporary boards in a few seconds. A browser flow (`npm run flow`) clicks through a real page against a fake Claude. A mutation run (`npm run mutants`) breaks the code one line at a time and lists any break no test caught.
 
 **Why:** the board moves your work around on its own. If a test suite passes no matter what the code does, it isn't protecting anything, and the mutation run is how you check.

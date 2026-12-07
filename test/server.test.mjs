@@ -116,6 +116,7 @@ test('a broken card shows Hugo\'s error, and the board comes back once it\'s fix
   assert.equal(r.status, 500);
   assert.match(r.body, /broken\.md/);
   assert.match(r.body, /Fix the card Hugo names/);
+  assert.match(r.body, /^<!doctype html>/, 'a whole page, so the browser renders it in standards mode');
   writeFileSync(bad, '---\ntitle: Fixed\nstatus: idea\ncreated: 2026-11-14\n---\n');
   assert.equal((await get('/')).status, 200);
 });
@@ -472,4 +473,46 @@ test('Undo refuses when a card it would put back changed since, so a session\'s 
   assert.match(flash((await post('/undo')).body), /changed since/);
   assert.match(readFileSync(path.join(root, 'cards', 'd-a.md'), 'utf8'), /Next steps\./);
   assert.equal(statusOf(root, 'i-old'), 'merged');
+});
+
+// --- Gaps the second mutation sweep found (2026-12-07) ------------------------------------------------------------
+
+test('a server started without the board\'s folder says so', async () => {
+  await assert.rejects(startServer({}), /needs the board's folder/);
+});
+
+test('your own terminal.yaml whose `open:` isn\'t a list of strings is refused, not run', () => {
+  // ~/.config/zenboard is the user's own file, which Open does read (a repo board's own is never read)
+  const home = mkdtempSync(path.join(os.tmpdir(), 'term-home-'));
+  const root = makeBoard(BASIC);
+  mkdirSync(path.join(home, '.config', 'zenboard'), { recursive: true });
+  const yamlFile = path.join(home, '.config', 'zenboard', 'terminal.yaml');
+  for (const bad of ['open: "term {command}"\n', 'open: [1, 2]\n', 'open: [term, 2]\n']) {
+    writeFileSync(yamlFile, bad);
+    assert.throws(() => terminalArgs(root, 'claude', null, { home }), /needs `open:`, a list of strings/, bad);
+  }
+});
+
+test('Open\'s terminal never inherits the Claude Code session the board runs in, and keeps the rest of the environment', async () => {
+  // A command started with CLAUDECODE set thinks it's a child session and saves no transcript, so the launch drops
+  // the session's variables, whatever the server's own environment holds
+  const saved = { CLAUDECODE: process.env.CLAUDECODE, CLAUDE_CODE_SESSION_ID: process.env.CLAUDE_CODE_SESSION_ID };
+  process.env.CLAUDECODE = '1';
+  process.env.CLAUDE_CODE_SESSION_ID = 'the-boards-own-session';
+  try {
+    const marker = path.join(mkdtempSync(path.join(os.tmpdir(), 'open-env-')), 'env');
+    const script = 'printf "%s|%s|%s" "${CLAUDECODE-unset}" "${CLAUDE_CODE_SESSION_ID-unset}" "${PATH:+has-path}" > "$0"';
+    const root = makeBoard({ ...BASIC, data: { ...BASIC.data, terminal: { open: ['/bin/sh', '-c', script, marker] } } });
+    writeFileSync(path.join(root, 'board.yaml'), 'global: true\n'); // the global board's terminal.yaml is the user's own
+    const s = await startServer({ root, port: 0, runClaude: async () => ({}) });
+    open.push(s);
+    await request(s.server.address().port, 'POST', '/cards/i-new/open');
+    for (let i = 0; i < 50 && !(existsSync(marker) && readFileSync(marker, 'utf8')); i++) await new Promise((r) => setTimeout(r, 20));
+    assert.equal(readFileSync(marker, 'utf8'), 'unset|unset|has-path');
+  } finally {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
 });

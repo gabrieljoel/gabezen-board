@@ -543,3 +543,24 @@ test('Doing has a Drop key like the other open columns, and Restore puts the car
   board.restore('d-a');
   assert.equal(front(root, 'd-a').status, 'doing');
 });
+
+// --- Gaps the second mutation sweep found (2026-12-07) ------------------------------------------------------------
+
+test('a card file never holds YAML anchors or aliases, even when one object is written twice', () => {
+  const { root, board } = fresh();
+  // The same session object twice: a YAML writer left to itself writes &ref_0 then *ref_0, which Hugo and a person
+  // reading the card would both stumble on
+  const s = { id: SESSION, date: TODAY };
+  const slug = board.create('Twice', { sessions: [s, s] });
+  assert.doesNotMatch(file(root, slug), /[&*]ref/);
+  assert.deepEqual(front(root, slug).sessions, [s, s]);
+});
+
+test('brief: a note exactly as long as the cut is given whole, with no ellipsis', () => {
+  const { root, board } = fresh();
+  const note = 'x'.repeat(300); // BRIEF_NOTES in lib/cards.mjs
+  writeCard(root, { slug: 'exact', title: 'Exact', status: 'idea', created: TODAY, body: `${note}\n` });
+  assert.match(board.brief(), new RegExp(`notes: ${note}$`, 'm'));
+  writeCard(root, { slug: 'exact', title: 'Exact', status: 'idea', created: TODAY, body: `${note}y\n` });
+  assert.match(board.brief(), new RegExp(`notes: ${note}…$`, 'm'), 'one more character is cut');
+});

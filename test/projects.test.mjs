@@ -67,11 +67,12 @@ test('findRoot: BOARD_ROOT, then the nearest .board/, then the global board, els
   assert.equal(findRoot(deep, { BOARD_ROOT: '/x/y' }, h), '/x/y');
 });
 
-test('a card can carry its project; check refuses a relative one; terminalArgs opens in it', () => {
+test('a card can carry its project; check accepts an absolute one and refuses a relative one; terminalArgs opens in it', () => {
   const root = makeBoard();
   const board = openBoard(root);
   const slug = board.create('Fix the login page', { project: '/work/app' });
   assert.equal(board.projectOf(slug), '/work/app');
+  assert.deepEqual(board.check(`${slug}.md`), [], 'an absolute project is no problem');
   assert.equal(board.projectOf(board.create('No project')), null);
   assert.throws(() => board.create('Bad', { project: 'relative/path' }), /absolute/);
   writeFileSync(path.join(root, 'cards', 'bad.md'), '---\ntitle: Bad\nstatus: idea\ncreated: 2026-11-01\nproject: here\n---\n');
@@ -114,4 +115,11 @@ test('syncSessions without a project makes cards with none, as a repo board does
   const [card] = openBoard(root).list();
   assert.equal(card.front.project, undefined);
   assert.doesNotMatch(readFileSync(path.join(root, 'cards', `${card.slug}.md`), 'utf8'), /project:/);
+});
+
+test('a session that records a relative cwd names no project, even when that path exists from here', () => {
+  const real = tmp('proj-rel-');
+  // Relative to the folder the tests run in, so it would resolve to a real folder if it were taken
+  const h = home([{ dir: 'x-rel', cwd: path.relative(process.cwd(), real), n: 1 }]);
+  assert.deepEqual(discoverProjects({ home: h, temp: [] }), []);
 });

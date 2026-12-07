@@ -148,7 +148,9 @@ test('workflow() and agentType name a tool only inside a workflow, and only a wo
 });
 
 test('an args line that opens the comment is still the excerpt', () => {
-  assert.equal(readWorkflow("export const meta = {\n  name: 'x',\n}\n// args: { a: 1 }\n// Returns { b }.\n").args, 'args: { a: 1 }');
+  const w = readWorkflow("export const meta = {\n  name: 'x',\n}\n// args: { a: 1 }\n// Returns { b }.\n");
+  assert.equal(w.args, 'args: { a: 1 }');
+  assert.equal(w.about, 'Returns { b }.', 'the pane\'s comment leaves that args line to How to call it');
 });
 
 test('a meta that never closes is a warning, not a guess', () => {
@@ -249,4 +251,10 @@ test('a skill and a workflow of one name each name the other as a twin; a tool a
   const both = readTools(claudeDir({ 'skills/video/SKILL.md': skill('video', 'Make a video.'), 'workflows/video.js': workflow('video'), 'agents/solo.md': '---\nname: solo\ndescription: Alone.\n---\n' }));
   const twins = Object.fromEntries(both.map((t) => [t.id, t.twins]));
   assert.deepEqual(twins, { 'skill-video': ['workflow-video'], 'workflow-video': ['skill-video'], 'agent-solo': [] });
+});
+
+test('a label in plain quotes is one agent even when it reads ${x}: only a template literal\'s ${…} makes many', () => {
+  // '${n}' in single quotes is literal text, not a value filled in per item
+  const [step] = readSteps("phase('Fix')\nagent('a', { label: 'fix ${n}' })\n");
+  assert.deepEqual(step.agents.map((a) => [a.label, a.many]), [['fix ${n}', false]]);
 });

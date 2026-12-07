@@ -382,3 +382,28 @@ test('a scan saved before scans counted tools is read again from the start', () 
   saveScans(saved, new Map([['old.jsonl', { size: 9, state: { last: 1 } }], ['new.jsonl', { size: 9, state: { last: 1, uses: {} } }]]));
   assert.deepEqual([...loadScans(saved).keys()], ['new.jsonl']);
 });
+
+// --- Gaps the second mutation sweep found (2026-12-07) ------------------------------------------------------------
+
+test('only a Skill tool call counts as a skill, and only Claude\'s own records count tool calls', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'sessions-'));
+  const at = iso(NOW - HOUR);
+  // A user record can carry a tool_use block (a pasted transcript, a hook's echo); only an assistant record is Claude
+  // running the tool
+  const echoed = { ...tool('Skill', { skill: 'deploy' }, at), type: 'user' };
+  const { state } = scanSession(sessionFile(dir, 1, [
+    user('Build it', iso(NOW - 2 * HOUR)),
+    tool('Bash', { command: 'ls', skill: 'revise' }, at), // another tool whose input happens to name a skill
+    echoed,
+  ]));
+  assert.deepEqual(state.uses, {});
+  assert.equal(state.shipAt, 0, 'the echoed deploy never ships the session');
+});
+
+test('only a rename record renames a session, and only an AI-title record gives its AI title', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'sessions-'));
+  const at = '2026-11-01T10:00:00Z';
+  // Other records may carry these fields too; only the record whose type says so is the title
+  const stray = { type: 'summary', customTitle: 'Not the rename', aiTitle: 'Not the AI title' };
+  assert.equal(readSession(sessionFile(dir, 1, [user('Build the pricing page', at), stray])).title, 'Build the pricing page');
+});

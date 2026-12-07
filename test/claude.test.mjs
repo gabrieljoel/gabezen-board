@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { realpathSync } from 'node:fs';
 import { runClaude } from '../lib/claude.mjs';
 import { BOARD } from './fixture.mjs';
 
@@ -36,7 +37,10 @@ test('it starts claude bare and outside the repo, and returns the structured ans
   assert.equal(flag('--output-format'), 'json');
   for (const f of ['--strict-mcp-config', '--disable-slash-commands', '--no-session-persistence']) assert.ok(seen.argv.includes(f), f);
   assert.equal(seen.input, 'PROMPT');
-  assert.ok(!path.resolve(seen.cwd).startsWith(path.dirname(BOARD)), seen.cwd);
+  // Outside the repo (no project hook or CLAUDE.md can load) and in a folder of its own under the temp folder
+  const cwd = path.resolve(seen.cwd); // already a real path (process.cwd()), and the folder is gone by now
+  assert.ok(!cwd.startsWith(realpathSync(BOARD) + path.sep) && cwd !== realpathSync(BOARD), cwd);
+  assert.ok(cwd.startsWith(realpathSync(os.tmpdir()) + path.sep), cwd);
   assert.equal(seen.env.CLAUDECODE, undefined);
   assert.equal(seen.env.CLAUDE_CODE_SESSION_ID, undefined);
 });
