@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // zenboard: `init` sets up a board in this repo, `serve` runs it, anything else is a card command (cli.mjs).
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { findRoot, globalRoot, PKG } from '../lib/site.mjs';
@@ -42,6 +42,8 @@ function init(global) {
   mkdirSync(path.join(root, 'cards'), { recursive: true });
   writeFileSync(path.join(root, 'cards', '.gitkeep'), '');
   cpSync(path.join(PKG, 'data'), path.join(root, 'data'), { recursive: true });
+  // How Open starts a terminal is yours, never a repo's (lib/terminal.mjs terminalFile), so a repo board gets none
+  if (!global) rmSync(path.join(root, 'data', 'terminal.yaml'));
   cpSync(path.join(PKG, '.board-template', 'CLAUDE.md'), path.join(root, 'CLAUDE.md'));
   writeFileSync(path.join(root, '.gitignore'), '# Made by the server on each load\n.build/\ndata/merges.yaml\ndata/tools.json\ndata/plans.json\n');
   if (global) {
@@ -62,7 +64,7 @@ Next:
   zenboard projects lists what it tracks; ~/.zenboard/board.yaml leaves projects out.`);
     return;
   }
-  console.log(`Made ${path.relative(repo, root)}/: cards/, data/ (columns, labels, terminal), CLAUDE.md.
+  console.log(`Made ${path.relative(repo, root)}/: cards/, data/ (columns, labels), CLAUDE.md. How Open starts a terminal is set in your own ~/.config/zenboard/terminal.yaml, never in a repo.
 
 Next:
   1. Tell Claude sessions about it: add this line to your CLAUDE.md:

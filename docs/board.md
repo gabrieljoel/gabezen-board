@@ -53,7 +53,7 @@ On the board, a card with a plan has a plan key under its title: its status, a d
 
 A card's **Open in Claude Code** key opens a terminal in this repo and resumes the card's latest session (`claude --resume`), or starts one on it with `/card`. A card with sessions also has **Start fresh**, a new `/card` session that reads the latest handoff, and each session in its notes has its own Open. `zenboard open <slug> [--fresh]` does the same from a shell, which is how the `handoff` skill starts the next session.
 
-The terminal and its arguments are in `.board/data/terminal.yaml`; the header of that file has ready-made lines for Terminal.app, iTerm and Ghostty. The command first clears the opening session's Claude Code variables, which would otherwise turn off the new session's transcript, and it's built only from a session id the card holds or a checked slug, never from the request.
+The terminal and its arguments are in a `terminal.yaml` of your own: the global board's `~/.zenboard/data/terminal.yaml`, or `~/.config/zenboard/terminal.yaml`, or else the default (Terminal.app). The header of the default has ready-made lines for Ghostty, iTerm2 and GNOME Terminal. A repo board's `.board/data/terminal.yaml` is never read: a repo you clone must not decide what runs on your machine when you click Open. A card's project folder must exist, be absolute and hold no control characters, or Open refuses it. The command first clears the opening session's Claude Code variables, which would otherwise turn off the new session's transcript, and it's built only from a session id the card holds or a checked slug, never from the request.
 
 ## Undo and Restore
 
@@ -73,7 +73,7 @@ All in `.board/data/`, made by `zenboard init`, yours to edit:
 |---|---|
 | `flow.yaml` | The columns in page order, each one's caption, sort and `shown`, and the moves its buttons offer |
 | `labels.yaml` | The labels, their words, tints and help text |
-| `terminal.yaml` | How Open in Claude Code starts a terminal |
+| `terminal.yaml` | How Open in Claude Code starts a terminal. Yours only: `~/.zenboard/data/` or `~/.config/zenboard/`, never a repo board's |
 
 The board also writes `ranking.yaml`, `one-thing.yaml` and `merges.yaml` there as you use it, and generated `tools.json` and `plans.json` (gitignored).
 

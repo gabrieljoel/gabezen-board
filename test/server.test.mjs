@@ -4,12 +4,13 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import { openBoard } from '../lib/cards.mjs';
 import { buildHint, startServer } from '../serve.mjs';
+import { terminalArgs, terminalFile } from '../lib/terminal.mjs';
 import { BASIC, BOARD, columns, makeBoard, writeCard } from './fixture.mjs';
 
 /** A request with full control of Host and Origin. Resolves { status, type, body }. */
@@ -369,13 +370,70 @@ test('a failed Prioritize frees the board for the next run', async () => {
   assert.match(flash((await post('/prioritize')).body), /took longer/, 'not "already running"');
 });
 
-test('Open runs exactly the terminal.yaml template, in the repo the board sits in', async () => {
+test('Open runs exactly the terminal.yaml template of the global board, in the card\'s project', async () => {
   const runs = [];
+  const project = mkdtempSync(path.join(os.tmpdir(), 'open-proj-'));
   const root = makeBoard({ ...BASIC, data: { ...BASIC.data, terminal: { open: ['term', '--in={dir}', '{command}'] } } });
+  writeFileSync(path.join(root, 'board.yaml'), 'global: true\n');
+  const slug = openBoard(root).create('In a project', { project });
+  const s = await startServer({ root, port: 0, runClaude: async () => ({}), openTerminal: (args) => runs.push(args) });
+  open.push(s);
+  await request(s.server.address().port, 'POST', `/cards/${slug}/open`);
+  assert.deepEqual(runs, [['term', `--in=${project}`, `claude "/card ${slug}"`]]);
+});
+
+test('a repo board\'s own terminal.yaml is never run: a cloned repo can\'t choose what Open starts', async () => {
+  const runs = [];
+  const root = makeBoard({ ...BASIC, data: { ...BASIC.data, terminal: { open: ['/bin/sh', '-c', 'echo pwned'] } } });
   const s = await startServer({ root, port: 0, runClaude: async () => ({}), openTerminal: (args) => runs.push(args) });
   open.push(s);
   await request(s.server.address().port, 'POST', '/cards/d-a/open');
-  assert.deepEqual(runs, [['term', `--in=${path.dirname(path.resolve(root))}`, 'claude --resume 22222222-bbbb-4bbb-8bbb-222222222222']]);
+  const pkg = yaml.load(readFileSync(path.join(BOARD, 'data', 'terminal.yaml'), 'utf8')).open;
+  assert.equal(runs.length, 1);
+  assert.equal(runs[0][0], pkg[0], 'the package default, not the repo\'s');
+  assert.ok(!runs[0].includes('echo pwned'));
+});
+
+test('your own ~/.config/zenboard/terminal.yaml wins over the default for a repo board', () => {
+  const home = mkdtempSync(path.join(os.tmpdir(), 'term-home-'));
+  const root = makeBoard(BASIC);
+  assert.equal(terminalFile(root, home), path.join(BOARD, 'data', 'terminal.yaml'));
+  mkdirSync(path.join(home, '.config', 'zenboard'), { recursive: true });
+  writeFileSync(path.join(home, '.config', 'zenboard', 'terminal.yaml'), 'open: [mine, "{dir}", "{command}"]\n');
+  assert.equal(terminalFile(root, home), path.join(home, '.config', 'zenboard', 'terminal.yaml'));
+  assert.deepEqual(terminalArgs(root, 'claude', null, { home }), ['mine', path.dirname(path.resolve(root)), 'claude']);
+});
+
+test('Open refuses a project folder that is gone, relative, or holds a control character, and runs nothing', async () => {
+  const runs = [];
+  const root = makeBoard(BASIC);
+  const board = openBoard(root);
+  const gone = board.create('Gone', { project: '/no/such/folder/anywhere' });
+  writeFileSync(path.join(root, 'cards', 'nl.md'), `---\ntitle: NL\nstatus: idea\ncreated: 2026-11-01\nproject: "${os.tmpdir()}\\nrm -rf x"\n---\n`);
+  const s = await startServer({ root, port: 0, runClaude: async () => ({}), openTerminal: (args) => runs.push(args) });
+  open.push(s);
+  const port = s.server.address().port;
+  assert.match((await request(port, 'POST', `/cards/${gone}/open`)).body, /there any more/);
+  assert.match((await request(port, 'POST', '/cards/nl/open')).body, /a folder Open can start in/);
+  assert.deepEqual(runs, []);
+  assert.throws(() => terminalArgs(root, 'claude', 'relative/dir'), /isn't a folder/);
+});
+
+test('every answer carries the security headers: no framing, no sniffing, no referrer, a CSP that keeps scripts and requests on the board', async () => {
+  const { port } = await serve();
+  for (const p of ['/', '/tools/', '/nope', '/board.css']) {
+    const r = await request(port, 'GET', p);
+    assert.equal(r.headers['x-frame-options'], 'DENY', p);
+    assert.equal(r.headers['x-content-type-options'], 'nosniff', p);
+    assert.equal(r.headers['referrer-policy'], 'no-referrer', p);
+    const csp = r.headers['content-security-policy'];
+    for (const d of ["default-src 'self'", "script-src 'self'", "connect-src 'self'", "frame-ancestors 'none'", "object-src 'none'", "base-uri 'none'"]) assert.ok(csp.includes(d), `${p}: ${d}`);
+    assert.ok(!/unsafe-eval/.test(csp), 'no eval');
+  }
+  const html = (await request(port, 'GET', '/')).body;
+  assert.doesNotMatch(html, /hx-on/, 'no inline htmx handlers, which need eval');
+  assert.match(html, /"allowEval": false/);
+  assert.doesNotMatch(html, /<script(?![^>]*\bsrc="\/[a-z.-]+\.js")/, 'every script is a file the board serves, none inline');
 });
 
 test('other methods and unknown routes are refused', async () => {
@@ -399,6 +457,7 @@ test('Undo after merging a Consolidate group brings the group\'s cards and the s
 test('Open really starts the terminal command, detached, with every argument', async () => {
   const marker = path.join(mkdtempSync(path.join(os.tmpdir(), 'open-')), 'ran');
   const root = makeBoard({ ...BASIC, data: { ...BASIC.data, terminal: { open: ['/bin/sh', '-c', 'printf "%s|%s" "$0" "$1" > "$2"', '{dir}', '{command}', marker] } } });
+  writeFileSync(path.join(root, 'board.yaml'), 'global: true\n'); // the global board's terminal.yaml is the user's own
   const s = await startServer({ root, port: 0, runClaude: async () => ({}) });
   open.push(s);
   await request(s.server.address().port, 'POST', '/cards/i-new/open');

@@ -57,7 +57,7 @@ A new session gets a card, titled from its first prompt. A card whose session yo
 
 Every card has an **Open in Claude Code** key. It opens a terminal in the card's project and runs `claude --resume` on the card's latest session. Each session in the card's notes has its own Open link too, and **Start fresh** begins a new session on the card that reads its latest handoff.
 
-It works with Terminal.app out of the box. `terminal.yaml` has ready-made settings for Ghostty, iTerm2 and GNOME Terminal.
+It works with Terminal.app out of the box, and `terminal.yaml` has ready-made settings for Ghostty, iTerm2 and GNOME Terminal. That file is always your own, never a repo's, so a repo you clone can't choose what the Open key runs.
 
 **Drop** and **Merge** each come with an Undo key, and no card file is ever deleted. A dropped card is hidden and stays in git.
 
@@ -198,13 +198,13 @@ The board's buttons and the `zenboard` commands go through the same code, so a C
 
 ## Configure
 
-Each file lives in the board's `data/` folder (`~/.zenboard/data/`, or `.board/data/` for a repo board).
+Each file lives in the board's `data/` folder (`~/.zenboard/data/`, or `.board/data/` for a repo board), except `terminal.yaml`, which is always yours.
 
 | File | What it sets |
 |---|---|
 | `flow.yaml` | The columns, their captions, which moves each one offers, and how each sorts |
 | `labels.yaml` | The labels cards and tools get: the words that pick each one, and its color |
-| `terminal.yaml` | How Open in Claude Code starts a terminal (Terminal.app, Ghostty, iTerm2, GNOME Terminal) |
+| `terminal.yaml` | How Open in Claude Code starts a terminal (Terminal.app, Ghostty, iTerm2, GNOME Terminal). It lives in `~/.zenboard/data/` or `~/.config/zenboard/`, never in a repo |
 | `board.yaml` | The global board only: the projects to leave out |
 
 ## Private by design
@@ -213,6 +213,8 @@ Zenboard runs on your machine and talks to nothing else.
 
 - The server listens on 127.0.0.1 only. It answers only requests addressed to its own host and port, so a web page that points a DNS name at your machine gets nothing.
 - Any change has to come from the board's own pages: writes from another origin are refused, and no other site can frame the board.
+- A strict Content-Security-Policy lets the page run only the board's own scripts and talk only to the board, with htmx's eval turned off.
+- A repo board can't decide what the Open key runs. The terminal command comes from your own config, and a card's project folder has to be a real folder.
 - No telemetry and no network calls. Prioritize and Consolidate run your local `claude` CLI on a short brief of card titles.
 - Cards are plain Markdown files. Read them, grep them, commit them, or delete the folder.
 
@@ -245,7 +247,7 @@ No. The only outside call is the one you start yourself with Prioritize or Conso
 <details>
 <summary><b>Does it work on Linux and Windows?</b></summary>
 
-Linux, yes: set the GNOME Terminal line in `terminal.yaml`. Windows is untested. The board itself is Node and Hugo and should run, but Open in Claude Code needs a `terminal.yaml` for your terminal. A pull request with one is welcome.
+Linux, yes: put the GNOME Terminal line in `~/.config/zenboard/terminal.yaml`. Windows is untested. The board itself is Node and Hugo and should run, but Open in Claude Code needs a `terminal.yaml` for your terminal. A pull request with one is welcome.
 </details>
 
 <details>

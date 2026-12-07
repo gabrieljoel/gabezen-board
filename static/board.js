@@ -107,3 +107,12 @@ tick();
 
 restore();
 apply();
+
+// The new-idea box: after a save, empty it and keep the cursor there for the next one. Here rather than in an hx-on
+// attribute, so htmx runs with eval off under the board's Content-Security-Policy (serve.mjs)
+document.body.addEventListener('htmx:afterRequest', (e) => {
+  const form = e.detail.elt;
+  if (form?.id !== 'add' || !e.detail.successful) return;
+  form.reset();
+  form.elements.title.focus();
+});

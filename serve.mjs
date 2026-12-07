@@ -21,7 +21,15 @@ export const PORT = 1317;
 const WATCHED = ['cards', 'data'];
 const WATCHED_PKG = ['layouts', 'static', 'pages', 'data'];
 // On every answer: no other site may frame the board and steer a click; a note can't load an outside image
-const HEADERS = { 'x-frame-options': 'DENY', 'content-security-policy': "frame-ancestors 'none'; img-src 'self' data:" };
+// Scripts and requests only to the board itself, so even a note that slipped past the escaping couldn't load code or
+// send a card anywhere; htmx runs with eval off (layouts set htmx-config), so no 'unsafe-eval'. Inline styles stay:
+// the cards carry their view-transition names in style attributes
+const HEADERS = {
+  'x-frame-options': 'DENY',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+  'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+};
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
 const EMPTY_FLASH = '<div id="flash"></div>';
 const HOME = 'index.html';

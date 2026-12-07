@@ -76,8 +76,9 @@ test('a card can carry its project; check refuses a relative one; terminalArgs o
   assert.throws(() => board.create('Bad', { project: 'relative/path' }), /absolute/);
   writeFileSync(path.join(root, 'cards', 'bad.md'), '---\ntitle: Bad\nstatus: idea\ncreated: 2026-11-01\nproject: here\n---\n');
   assert.deepEqual(board.check('bad.md').map((p) => p.problem), ['project must be an absolute path']);
-  const args = terminalArgs(root, 'claude', '/work/app');
-  assert.ok(args.includes('/work/app'), args.join(' '));
+  const real = tmp('proj-open-');
+  const args = terminalArgs(root, 'claude', real);
+  assert.ok(args.includes(real), args.join(' '));
   assert.ok(terminalArgs(root, 'claude').includes(path.dirname(root)));
 });
 

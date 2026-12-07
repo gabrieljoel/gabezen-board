@@ -10,6 +10,10 @@ import yaml from 'js-yaml';
 import { writeSite } from '../lib/site.mjs';
 
 export const BOARD = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+
+// Every test runs with a throwaway home folder, so a real ~/.zenboard or ~/.config/zenboard on the machine running
+// the tests can't change what they see (lib/terminal.mjs terminalFile reads both)
+process.env.HOME = mkdtempSync(path.join(os.tmpdir(), 'zenboard-home-'));
 const SKELETON = ['data/flow.yaml', 'data/terminal.yaml'];
 
 const dump = (o) => yaml.dump(o, { schema: yaml.JSON_SCHEMA, lineWidth: -1 });

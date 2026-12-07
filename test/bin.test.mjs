@@ -43,8 +43,9 @@ test('init makes a repo board: cards, the default data, CLAUDE.md and a .gitigno
   const r = run(repo, h, ['init']);
   assert.equal(r.status, 0, r.stderr);
   const root = path.join(repo, '.board');
-  for (const f of ['cards', 'data/flow.yaml', 'data/labels.yaml', 'data/terminal.yaml', 'CLAUDE.md', '.gitignore']) assert.ok(existsSync(path.join(root, f)), f);
+  for (const f of ['cards', 'data/flow.yaml', 'data/labels.yaml', 'CLAUDE.md', '.gitignore']) assert.ok(existsSync(path.join(root, f)), f);
   assert.ok(!existsSync(path.join(root, 'board.yaml')), 'a repo board is not global');
+  assert.ok(!existsSync(path.join(root, 'data', 'terminal.yaml')), 'a repo board never says what Open runs');
   assert.match(readFileSync(path.join(root, '.gitignore'), 'utf8'), /^\.build\/$/m);
   assert.match(r.stdout, /plugin marketplace add/);
   writeFileSync(path.join(root, 'data', 'flow.yaml'), readFileSync(path.join(root, 'data', 'flow.yaml'), 'utf8') + '# mine\n');
@@ -58,6 +59,7 @@ test('init --global makes ~/.zenboard with global: true; commands anywhere use i
   assert.equal(run(elsewhere, h, ['init', '--global']).status, 0);
   const global = path.join(h, '.zenboard');
   assert.deepEqual(yaml.load(readFileSync(path.join(global, 'board.yaml'), 'utf8')), { global: true, ignore: [] });
+  assert.ok(existsSync(path.join(global, 'data', 'terminal.yaml')), 'the global board is yours, so it keeps a terminal.yaml to edit');
   assert.equal(run(elsewhere, h, ['path']).stdout.trim(), global);
 
   const repo = tmp('bin-repo-');

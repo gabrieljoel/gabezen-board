@@ -28,6 +28,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Board</title>
+  <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false}'>
   <link rel="stylesheet" href="/board.css">
   <script src="/htmx.min.js"></script>
 </head>
@@ -35,7 +36,7 @@
   <header class="topbar night">
     {{- partial "logo.html" . }}
     {{- partial "switch.html" "board" }}
-    <form id="add" hx-post="/cards" hx-on::after-request="if (event.detail.successful) { this.reset(); this.elements.title.focus() }">
+    <form id="add" hx-post="/cards">
       <input class="field" name="title" required autofocus autocomplete="off" placeholder="New idea, Enter to save" aria-label="New idea">
     </form>
   </header>

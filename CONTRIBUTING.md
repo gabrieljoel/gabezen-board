@@ -5,7 +5,7 @@ Thanks for looking. Zenboard is small on purpose, and the best contributions kee
 ## What fits
 
 - **Bug fixes.** Anything that breaks the board, the CLI, the session sync or the skills. Include a test that fails without your fix.
-- **Terminal presets.** `data/terminal.yaml` ships with Terminal.app and has presets for Ghostty, iTerm2 and GNOME Terminal. Yours (WezTerm, Kitty, Alacritty, Windows Terminal) is welcome if you tested it on your own machine.
+- **Terminal presets.** The default `data/terminal.yaml` ships with Terminal.app and has presets for Ghostty, iTerm2 and GNOME Terminal. Yours (WezTerm, Kitty, Alacritty, Windows Terminal) is welcome if you tested it on your own machine.
 - **Label sets.** Better default words in `data/labels.yaml`, or a ready-made set for one kind of work (a docs team, a data team) under `docs/`.
 - **Docs.** Anything that confused you is worth fixing, since the next person will be confused by it too.
 - **Small features that keep the scope.** If it fits in a card, a column, a key or a command, and it makes the board easier to use without adding a new concept, it probably fits.
@@ -60,7 +60,7 @@ To try your changes on a real board, run `node bin/zenboard.mjs serve --port 131
 | `lib/site.mjs` | The Hugo config for one board, and how a command finds its board |
 | `lib/tools.mjs`, `lib/workflow-docs.mjs` | The Tools page: skills, workflows and agents read from `.claude/` |
 | `lib/plans.mjs` | Reads `plans/` and works out each plan's status, next step and problems |
-| `lib/terminal.mjs` | Opens Claude Code in a terminal, from `data/terminal.yaml` |
+| `lib/terminal.mjs` | Opens Claude Code in a terminal, from your own `terminal.yaml` (never a repo board's) |
 | `lib/claude.mjs` | Runs `claude -p` for Prioritize and Consolidate, with no tools |
 | `layouts/`, `static/`, `assets/` | The pages (Hugo templates), the browser scripts and the styles |
 | `plugin/skills/` | The Claude Code skills: `card`, `handoff`, `board`, `prioritize`, `project-plan` |

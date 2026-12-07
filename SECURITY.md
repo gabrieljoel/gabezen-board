@@ -20,7 +20,11 @@ The board defends against:
 - **Framing (clickjacking).** No other site can put the board in a frame and steer your clicks.
 - **Network exposure.** The server listens on 127.0.0.1 only, so other machines on your network can't reach it.
 - **Commands from requests.** The command a card's Open key runs is built only from a session id the card already holds or a checked card slug, never from text in the request.
-- **Outside content in notes.** Card notes can't load images from other sites.
+- **Outside content in notes.** Card notes are Markdown with raw HTML and attribute blocks turned off, so a note can't add tags, scripts or htmx attributes to the page. On top of that, a strict Content-Security-Policy (`default-src 'self'`, `script-src 'self'`, `connect-src 'self'`, no `unsafe-eval`) means that even a note that got past the escaping couldn't load code or send a card anywhere. htmx runs with eval turned off.
+- **A hostile repo board.** A repo you clone can carry a `.board/` folder. Its cards and labels are only displayed. Its `terminal.yaml` is never read, because the command the Open key runs comes only from your own config (`~/.zenboard/data/` or `~/.config/zenboard/`). A card's `project:` folder must be absolute, real, and free of control characters before Open starts anything in it.
+- **Prompt injection through cards.** Prioritize and Consolidate send card titles to `claude -p` with every tool, MCP server and setting turned off. The worst a hostile title can do is skew a ranking, and the answer is checked against the cards that exist before it's saved.
+
+Every item above has a test in `test/`.
 
 Out of scope: anyone who can already run code or read files as you on your machine. They can read your session files directly, so the board has nothing extra to protect from them. The same goes for the contents of your cards. They're plain files, so keep secrets out of them.
 
