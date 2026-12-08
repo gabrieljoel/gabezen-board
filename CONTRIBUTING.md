@@ -67,8 +67,9 @@ To try your changes on a real board, run `node bin/zenboard.mjs serve --port 131
 | `plugin/skills/` | The Claude Code skills: `card`, `handoff`, `board`, `prioritize`, `project-plan` |
 | `data/` | The defaults `zenboard init` copies: columns, labels, terminal |
 | `.board-template/`, `.claude-plugin/` | The `CLAUDE.md` a new board gets, and the plugin marketplace file |
-| `scripts/demo.mjs` | `npm run demo`: a board of sample cards |
+| `scripts/demo.mjs`, `scripts/demo-tools.mjs` | `npm run demo`: a board of sample cards, with a sample `.claude/` and the sample sessions that used it |
 | `scripts/record.mjs` | `npm run record`: films the demo board into `docs/img/demo.gif` (needs ffmpeg) |
+| `scripts/shots.mjs` | `npm run shots`: takes the README's Tools pictures (`docs/img/tools*.png`) from the demo board |
 | `test/` | The tests, one file per part, all against temp boards |
 
 ## Rules for the code

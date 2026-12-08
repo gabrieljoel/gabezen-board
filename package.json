@@ -48,7 +48,8 @@
     "flow": "node test/flow.mjs",
     "mutants": "node test/mutants.mjs",
     "demo": "node scripts/demo.mjs",
-    "record": "node scripts/record.mjs"
+    "record": "node scripts/record.mjs",
+    "shots": "node scripts/shots.mjs"
   },
   "dependencies": {
     "js-yaml": "^4.1.0"

@@ -82,9 +82,17 @@ For a board per repo, run `zenboard init` inside the repo. It makes a `.board/` 
 
 ## See every skill, workflow and agent you've built
 
-<img src="docs/img/tools.png" alt="The Tools page: skills, workflows and agents grouped by label, with a workflow's phases and agents drawn as a diagram" width="100%">
+<img src="docs/img/tools.png" alt="The Tools page: skills, workflows and agents listed in groups by label, each marked skill, workflow or agent, with a small workflow open on the right" width="100%">
 
-The Tools page reads `.claude/` (the repo's, or `~/.claude` on the global board) and lists every skill, agent and workflow, grouped by what it's for. Click one to see what it does, when to use it and how to call it, plus the tools it mentions, the ones that mention it, and how often your sessions used it. A workflow's phases and agents are read from its source file on each load. The file is parsed as text and never run.
+The Tools page reads `.claude/` (the repo's, or `~/.claude` on the global board) and lists every skill, agent and workflow, grouped by what it's for. Search by name or by what a tool does, or filter by kind and label. The page is read from the files on each load, so a tool you added a minute ago is already on it.
+
+<img src="docs/img/tools-workflow.png" alt="A release workflow drawn as eight numbered phases with an agent key under each, a dashed box around the three phases of a second workflow it calls, a hover card for one agent, and its four arguments in rows below" width="100%">
+
+**A workflow, drawn from its file.** I forget what my own workflows do a week after I write them. Click one and the board draws it: the phases in the order they run, and under each phase its agents as keys, colored by the job each one does (find, decide, make, check, fix). An agent that runs once per item is marked ×n. A workflow it calls opens inline with its own phases, one level deep. Hover a key to see what that agent is told and what it hands back. Below the diagram are the arguments from the file's header comment, one per row. The workflow's file is parsed as text on each load and never run.
+
+<img src="docs/img/tools-skill.png" alt="The /release skill's page: when to use it, how to call it with its argument, the four tools it mentions, the two that mention it, used 9 times, and the skill's own text below" width="100%">
+
+**A skill, with how often you ran it.** A skill's page shows when to use it, how to call it with its arguments, the tools it mentions and the ones that mention it, with the skill's own text underneath. Used is counted from your sessions: each time you typed its `/command` or Claude called it, and the day of the last one. I check that number before I improve a skill, because some of mine I wrote once and never ran again.
 
 ## Long work gets a plan you can see
 
@@ -278,7 +286,7 @@ The short version is below. The long one, with what each choice costs, is in [do
 Claude Code wrote this code, one session at a time, and I directed it and read what came back. The commits carry its co-author line. Here is how that went, with the numbers.
 
 - **It lived in another repo first.** The board's first commit is from November 14, 2026, in my site's repo, where it replaced an `OPEN.md` file. I ran my own work on it for 23 days before taking it out on December 7. Most features exist because I needed them that week.
-- **Tests from the first commit.** That commit came with 159 tests. Today `npm test` runs 299 tests against temporary boards in under 10 seconds, and `npm run flow` clicks through 20 steps in a real browser against a fake Claude. The rule in [CONTRIBUTING.md](CONTRIBUTING.md) is the one I gave Claude: a new behavior comes with a test that fails without it.
+- **Tests from the first commit.** That commit came with 159 tests. Today `npm test` runs 300 tests against temporary boards in under 10 seconds, and `npm run flow` clicks through 20 steps in a real browser against a fake Claude. The rule in [CONTRIBUTING.md](CONTRIBUTING.md) is the one I gave Claude: a new behavior comes with a test that fails without it.
 - **Mutation testing caught the test suite lying.** `npm run mutants` ([test/mutants.mjs](test/mutants.mjs)) breaks the code one line at a time and runs the tests against each break. At first it reported every break caught. One test failed in any copy outside the repo's folder, so every break looked caught. With that fixed, 12 breaks had slipped through. Each got a test, and the 19 breaks no input can tell apart are listed in the file with a reason each.
 - **A security review before release found five holes.** Three let a cloned repo run commands on your machine, and two let it hand Hugo its own config or templates. Each is fixed with a test that fails without the fix. [SECURITY.md](SECURITY.md) lists them.
 - **The browser test earned its keep.** While I prepared this release, `npm run flow` failed 7 of 12 runs on one step. htmx wires up a redrawn form 20 milliseconds after it draws it, and an Enter inside that gap reloaded the page and saved nothing. A real person rarely types that fast, and a script always does. After the fix it passed 10 runs in a row.

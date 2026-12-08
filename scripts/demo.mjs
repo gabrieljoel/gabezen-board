@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // `npm run demo`: a made-up board in a temp folder, served at http://127.0.0.1:1399, to try Zenboard without touching
-// your own sessions, and to take the README's screenshots from. Every card, project, skill and plan here is a sample.
+// your own sessions, and to take the README's screenshots from (scripts/shots.mjs takes the Tools ones). Every card,
+// project, plan, tool and session here is a sample: the tools and the sessions that used them are in demo-tools.mjs.
 // scripts/record.mjs films the same board (startDemo), with a canned answer in place of Claude.
 import { cpSync, mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
@@ -10,41 +11,14 @@ import yaml from 'js-yaml';
 import { openBoard } from '../lib/cards.mjs';
 import { PKG } from '../lib/site.mjs';
 import { startServer } from '../serve.mjs';
+import { SESSION_RUNS, sessionLines, TOOL_FILES } from './demo-tools.mjs';
 
 const PORT = 1399;
 const oneThing = 'Get the first 100 paying Pro customers';
+const DAY_MS = 86_400_000;
+const SID_DIGITS = 8; // a sample session id starts with its number, this long
+const SESSION_AGO_MS = 2 * 3_600_000; // each sample session ran this long before now, on its day
 
-const WORKFLOW = `export const meta = {
-  name: 'ship-feature',
-  description: 'Build a feature from a plan step: research the code, build it, check it three ways, fix what the checks find',
-  whenToUse: 'A plan step that touches more than a few files',
-  phases: [
-    { title: 'Research', detail: 'how the code does this today' },
-    { title: 'Build', detail: 'the change and its tests' },
-    { title: 'Check', detail: 'independent reviewers, blind to each other' },
-    { title: 'Fix', detail: 'each finding re-read in the code before it changes' },
-  ],
-}
-
-// How it works: a scout reads the code first, a builder writes the change, three reviewers check it on their own,
-// and a fixer applies only the findings it can confirm in the code.
-//
-// args: { step: 'plans/<plan>.md step id' }
-
-const opts = args ?? {}
-phase('Research')
-const scan = await agent('Read the code this step touches and say how it works today', { label: 'scout' })
-phase('Build')
-const built = await agent('Build the step and its tests', { label: 'build' })
-phase('Check')
-const reviews = await parallel([
-  () => agent('Review the diff for bugs', { label: 'review', agent_type: 'reviewer' }),
-  () => agent('Check the diff for security mistakes', { label: 'check:security', agent_type: 'security-checker' }),
-  () => agent('Run the tests and the type check', { label: 'verify' }),
-])
-phase('Fix')
-await agent('Apply each finding you can confirm in the code', { label: 'fix' })
-`;
 
 const plan = (card) => `---
 status: building
@@ -83,8 +57,8 @@ export async function startDemo({ port = PORT, ranked = true, runClaude } = {}) 
   mkdirSync(path.join(root, 'cards'), { recursive: true });
   cpSync(path.join(PKG, 'data'), path.join(root, 'data'), { recursive: true });
 
-  const day = (n) => new Date(Date.now() - n * 86_400_000).toLocaleDateString('en-CA');
-  const sid = (n) => `${String(n).padStart(8, '0')}-4a1b-4c2d-8e3f-${String(n).padStart(12, '0')}`;
+  const day = (n) => new Date(Date.now() - n * DAY_MS).toLocaleDateString('en-CA');
+  const sid = (n) => `${String(n).padStart(SID_DIGITS, '0')}-4a1b-4c2d-8e3f-${String(n).padStart(12, '0')}`;
   const P = (name) => path.join(os.homedir(), 'code', name);
 
   const board = openBoard(root);
@@ -132,23 +106,28 @@ export async function startDemo({ port = PORT, ranked = true, runClaude } = {}) 
     save('ranking', ranking);
   }
 
-  // The repo's .claude: the tools page reads it
+  // The repo's .claude, which the tools page reads, and the sessions that used those tools, for its "Used" counts.
+  // Every sample session is one a card above already has, so the board gains no card from them
   const claude = path.join(repo, '.claude');
-  const put = (file, text) => { mkdirSync(path.dirname(path.join(claude, file)), { recursive: true }); writeFileSync(path.join(claude, file), text); };
-  const skill = (name, description, hint = '') => put(`skills/${name}/SKILL.md`, `---\nname: ${name}\ndescription: ${description}\n${hint ? `argument-hint: "${hint}"\n` : ''}---\n\n# ${name}\n\nSteps for /${name}.\n`);
-  skill('release', 'Cut a release: bump the version, write the changelog from merged PRs and tag it. Use when asked to release or publish a version.', '[major|minor|patch]');
-  skill('new-endpoint', 'Add an API endpoint with its route, validation, tests and docs page. Use when asked for a new endpoint or API route.', '<method> <path>');
-  skill('fix-flaky', 'Find why a test fails only sometimes: run it 50 times, bisect the race, fix it and prove it with a loop. Use when a test is flaky on CI.', '<test name>');
-  skill('write-docs', 'Write or update a docs page in the house style, with a runnable example. Use when asked to document a feature.');
-  put('agents/reviewer.md', '---\nname: reviewer\ndescription: Reviews a diff for bugs, missing tests and unclear names. Read-only.\n---\nYou review diffs.\n');
-  put('agents/security-checker.md', '---\nname: security-checker\ndescription: Checks a change for injection, auth and secrets mistakes, with the line that proves each one.\n---\nYou check security.\n');
-  put('workflows/ship-feature.js', WORKFLOW);
+  for (const [file, text] of Object.entries(TOOL_FILES)) {
+    mkdirSync(path.dirname(path.join(claude, file)), { recursive: true });
+    writeFileSync(path.join(claude, file), text);
+  }
+  const sessions = path.join(base, 'sessions');
+  mkdirSync(sessions);
+  for (const c of board.list()) {
+    for (const { id, date, note } of c.front.sessions ?? []) {
+      const n = Number(id.slice(0, SID_DIGITS));
+      const ago = Math.round((Date.parse(day(0)) - Date.parse(date)) / DAY_MS);
+      writeFileSync(path.join(sessions, `${id}.jsonl`), sessionLines(note, SESSION_RUNS[n] ?? [], Date.now() - ago * DAY_MS - SESSION_AGO_MS));
+    }
+  }
 
   // A plan, for the plan key on the checkout card and its page
   mkdirSync(path.join(repo, 'plans'), { recursive: true });
   writeFileSync(path.join(repo, 'plans', '2026-12-01-pro-checkout.md'), plan(s.checkout));
 
-  const { url, close } = await startServer({ root, port, tools: claude, plans: repo, ...(runClaude ? { runClaude } : {}), openTerminal: () => { throw new Error('This is the demo. On your own board, this opens the card\'s session in a terminal'); } });
+  const { url, close } = await startServer({ root, port, tools: claude, sessions, plans: repo, ...(runClaude ? { runClaude } : {}), openTerminal: () => { throw new Error('This is the demo. On your own board, this opens the card\'s session in a terminal'); } });
   return { url, close, base, slugs: s, oneThing, ranking };
 }
 
