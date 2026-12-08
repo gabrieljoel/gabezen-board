@@ -40,8 +40,6 @@ I built a board that reads the sessions Claude Code already saves and keeps itse
 
 ### A board that keeps itself
 
-<img src="docs/img/board.png" alt="The board: Ideas, Next, Doing, Waiting and Done columns, a ONE THING above them, and a starred card to do next" width="100%">
-
 <table>
 <tr>
 <td width="50%" valign="top">
