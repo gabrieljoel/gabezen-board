@@ -1,0 +1,33 @@
+/* Shared by the README's 880px graphics (how.html, privacy.html, numbers.html): the board's tokens, fonts and
+   window look. render.mjs screenshots each page's <body> at 2x (docs/brand/README.md). */
+@font-face { font-family: Inter; font-weight: 100 900; src: url('../../static/fonts/Inter-Variable-latin.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 100 800; src: url('../../static/fonts/JetBrainsMono-Variable-latin.woff2') format('woff2'); }
+:root {
+  --night: #1E2136; --night-text: #F5F6FA; --desk: #F6F3EC; --ink: #0F1022; --paper: #F7F7FB;
+  --chrome: #C4C8E8; --pink: #FFAEFA; --magenta: #A8247F; --muted: #3A3E5C; --green: #C9EBD3; --amber: #FDE2A6;
+  --mono: 'JetBrains Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+body { width: 880px; font-family: Inter, sans-serif; color: var(--ink); padding: 28px 28px 30px;
+  background: var(--desk) radial-gradient(rgba(15,16,34,.13) 1px, transparent 1.2px) 0 0 / 18px 18px; }
+.row { display: flex; align-items: stretch; }
+.win { flex: 1; min-width: 0; border: 2px solid var(--ink); background: var(--paper); box-shadow: 5px 5px 0 var(--ink);
+  display: flex; flex-direction: column; }
+.bar { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  padding: 7px 11px; border-bottom: 2px solid var(--ink); background: var(--chrome); white-space: nowrap; }
+.pink .bar { background: var(--pink); }
+.green .bar { background: var(--green); }
+.amber .bar { background: var(--amber); }
+.body { padding: 13px 12px 15px; flex: 1; }
+.win b.h { display: block; font-size: 17px; line-height: 1.2; letter-spacing: -.01em; }
+.win p { margin-top: 8px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+code, .file { font-family: var(--mono); font-size: 12.5px; }
+code { background: #E6E7F1; padding: 1px 4px; border: 1px solid #DCDEEB; }
+.arrow { width: 30px; flex: none; display: flex; align-items: center; justify-content: center;
+  font: 700 22px var(--mono); color: var(--magenta); }
+.keys { display: flex; flex-wrap: wrap; gap: 10px; }
+.key { font-family: var(--mono); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
+  padding: 6px 10px; border: 2px solid var(--ink); background: var(--chrome); box-shadow: 3px 3px 0 var(--ink); }
+.key.pink { background: var(--pink); }
+.key.green { background: var(--green); }
+.key.paper { background: var(--paper); }

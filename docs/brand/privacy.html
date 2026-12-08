@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- The README's privacy picture: what the board reads, writes and sends (docs/brand/README.md). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zenboard: reads, writes, sends</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .row { gap: 22px; }
+  .path { margin-top: 10px; font-family: var(--mono); font-size: 12.5px; font-weight: 600; line-height: 1.5; }
+  ul { margin: 10px 0 0; padding-left: 17px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .never { margin-top: 12px; padding-top: 10px; border-top: 1.5px dashed var(--ink); font-size: 13.5px; line-height: 1.4; color: var(--ink); font-weight: 600; }
+  .foot { margin-top: 24px; display: flex; align-items: center; gap: 10px; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="win"><div class="bar">Reads</div><div class="body">
+      <b class="h">Your session files</b>
+      <div class="path">~/.claude/projects/*/*.jsonl</div>
+      <ul><li>The session's title</li><li>Timestamps and its folder</li><li>Slash commands you typed</li><li>Skills, agents and workflows it called</li></ul>
+      <div class="never">Nothing else in a transcript is kept.</div>
+    </div></div>
+    <div class="win amber"><div class="bar">Writes</div><div class="body">
+      <b class="h">Its own folder</b>
+      <div class="path">~/.zenboard/ &nbsp;or&nbsp; .board/</div>
+      <ul><li>One Markdown file per card</li><li>Your settings</li><li>The last ranking</li><li>A cache</li></ul>
+      <div class="never">Nothing in ~/.claude, nothing else in a repo.</div>
+    </div></div>
+    <div class="win pink"><div class="bar">Sends</div><div class="body">
+      <b class="h">Only when you ask</b>
+      <div class="path">Prioritize &nbsp;or&nbsp; Consolidate</div>
+      <ul><li>Your ONE THING</li><li>Each open card's title, column, label and what it waits on</li><li>The first 300 characters of its notes</li></ul>
+      <div class="never">Through your own claude CLI, to Anthropic.</div>
+    </div></div>
+  </div>
+  <div class="foot">
+    <span class="key paper">No account</span><span class="key paper">No telemetry</span><span class="key paper">No network code of its own</span>
+  </div>
+</body>
+</html>

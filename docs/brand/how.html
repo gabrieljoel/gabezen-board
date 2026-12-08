@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- The README's "How it works" diagram: session files, the server, card files, the Open key (docs/brand/README.md). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zenboard: how it works</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .snip { margin-top: 11px; border: 1.5px solid var(--ink); background: #fff; padding: 7px 8px; font-family: var(--mono);
+    font-size: 11.5px; line-height: 1.55; white-space: nowrap; overflow: hidden; }
+  .snip .dim { color: #6B6F8C; }
+  .snip.term { background: var(--night); color: var(--night-text); }
+  .snip.term .dim { color: var(--chrome); }
+  .snip .hl { color: var(--magenta); font-weight: 700; }
+  .snip.term .hl { color: var(--pink); }
+  .win b.h { min-height: 2.4em; }
+  .foot { margin-top: 24px; display: flex; align-items: center; gap: 10px; }
+  .foot span.note { margin-left: auto; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="win"><div class="bar">1 · Claude Code</div><div class="body">
+      <b class="h">Writes each session</b>
+      <div class="snip"><span class="dim">~/.claude/projects/</span><br>acme-api/<span class="hl">5f3a….jsonl</span><br>acme-web/<span class="hl">c81d….jsonl</span></div>
+      <p>It already does this, as you work.</p>
+    </div></div>
+    <div class="arrow">→</div>
+    <div class="win amber"><div class="bar">2 · Zenboard</div><div class="body">
+      <b class="h">Reads the new lines</b>
+      <div class="snip"><span class="dim">$</span> zenboard serve<br><span class="dim">localhost:1317</span><br><span class="dim">on each page load</span></div>
+      <p>It never writes to those files.</p>
+    </div></div>
+    <div class="arrow">→</div>
+    <div class="win pink"><div class="bar">3 · Cards</div><div class="body">
+      <b class="h">One file per card</b>
+      <div class="snip"><span class="dim">cards/</span><span class="hl">fix-login.md</span><br>sessions:<br>- id: 5f3a…</div>
+      <p>Plain Markdown, yours to commit.</p>
+    </div></div>
+    <div class="arrow">→</div>
+    <div class="win green"><div class="bar">4 · Open</div><div class="body">
+      <b class="h">Open resumes it</b>
+      <div class="snip term"><span class="dim">~/acme-api</span><br><span class="dim">$</span> claude --resume<br>&nbsp;&nbsp;<span class="hl">5f3a…</span></div>
+      <p>In a new terminal, in its project.</p>
+    </div></div>
+  </div>
+  <div class="foot">
+    <span class="key paper">No hooks</span><span class="key paper">No MCP server</span><span class="key paper">Nothing changed in ~/.claude</span>
+    <span class="note">Everything runs on your machine.</span>
+  </div>
+</body>
+</html>
