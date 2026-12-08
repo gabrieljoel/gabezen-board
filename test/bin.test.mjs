@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
+import http from 'node:http';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -183,6 +184,24 @@ test('serve runs the global board: it says how many projects it tracks, and the 
     assert.match(await (await fetch(`${url}/tools/`)).text(), /release/);
   } finally {
     child.kill();
+  }
+});
+
+test('serve on a taken port says so in one line, names the next port and exits 1, with no stack trace', async () => {
+  const h = tmp('bin-home-');
+  const repo = tmp('bin-repo-');
+  run(repo, h, ['init']);
+  const holder = http.createServer();
+  await new Promise((resolve) => holder.listen(0, '127.0.0.1', resolve));
+  const { port } = holder.address();
+  try {
+    const r = spawnSync(process.execPath, [BIN, 'serve', '--port', String(port)], { cwd: repo, encoding: 'utf8', env: env(h), timeout: 20_000 });
+    assert.equal(r.status, 1, r.stdout);
+    assert.equal(r.stderr.trim(), `Port ${port} is taken. A board may already be running: open http://localhost:${port}, or start this one on another port with zenboard serve --port ${port + 1}`);
+    assert.doesNotMatch(r.stderr, /EADDRINUSE|\n\s+at /);
+    assert.equal(r.stdout, '', 'it never says the board is up');
+  } finally {
+    await new Promise((resolve) => holder.close(resolve));
   }
 });
 

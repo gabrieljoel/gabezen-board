@@ -8,28 +8,41 @@ permissions:
   contents: read
 
 jobs:
+  # The required jobs. The Node versions are the two with support left; the Hugo is pinned, so a new Hugo release
+  # can't turn a green commit red (README "Install" names the oldest that works)
   test:
-    name: ${{ matrix.os }}, Node ${{ matrix.node }}
-    runs-on: ${{ matrix.os }}
+    name: Ubuntu, Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        node: [20, 22]
+        node: [22, 24]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm
-      - name: Install Hugo (Linux)
-        if: runner.os == 'Linux'
-        uses: peaceiris/actions-hugo@v3
+      - uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: 'latest'
-      - name: Install Hugo (macOS)
-        if: runner.os == 'macOS'
-        run: brew install hugo
+          hugo-version: '0.171.2'
+      - run: hugo version
+      - run: npm ci
+      - run: npm test
+
+  # macOS is where the board is used, so it's tested too, but GitHub's macOS runners are sometimes never assigned,
+  # and a job that never started shouldn't fail the run
+  macos:
+    name: macOS, Node 24 (may not block)
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: brew install hugo
       - run: hugo version
       - run: npm ci
       - run: npm test

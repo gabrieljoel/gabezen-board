@@ -43,6 +43,9 @@ const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+/** What `zenboard serve` says when its port is taken, with the next port to try. */
+export const portTaken = (port) => `Port ${port} is taken. A board may already be running: open http://localhost:${port}, or start this one on another port with zenboard serve --port ${port + 1}`;
+
 /** What the build-failed page tells you to do, from the file Hugo's error names: a card, Hugo missing, or anything else. */
 export function buildHint(error) {
   if (/[/\\]cards[/\\][^/\\\s"]+\.md/.test(error)) return 'Fix the card Hugo names (zenboard check), then reload.';
@@ -297,7 +300,11 @@ export async function startServer({ root, repo = null, port = PORT, runClaude = 
       res.end(`The board hit an error: ${e.message}`);
     });
   });
-  await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve));
+  // A taken port is the usual reason a start fails, so it gets a sentence instead of Node's stack trace
+  await new Promise((resolve, reject) => {
+    server.once('error', (e) => reject(e.code === 'EADDRINUSE' ? new Error(portTaken(port)) : e));
+    server.listen(port, '127.0.0.1', resolve);
+  });
   ({ port } = server.address());
   await build();
   return { server, url: `http://localhost:${port}`, close: () => new Promise((resolve) => server.close(resolve)) };
