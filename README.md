@@ -1,7 +1,7 @@
 <a name="top"></a>
 
 <p align="center">
-  <img src="docs/img/banner.png" alt="Zenboard: every Claude Code session on one board. Nothing slips through the cracks. Built for ADHD brains." width="100%">
+  <img src="docs/img/banner.png" alt="Zenboard: every Claude Code session on one board. Nothing slips through the cracks." width="100%">
 </p>
 
 <p align="center">
@@ -463,6 +463,27 @@ Nothing. It's MIT licensed. Prioritize and Consolidate use your own Claude plan:
 <summary><b>Does it use hooks or an MCP server?</b></summary>
 
 Neither. It reads the session files from disk. `zenboard check --hook` exists if you want a PostToolUse hook that checks hand-edited cards, and it's optional ([docs/board.md](docs/board.md)).
+
+</details>
+
+<details>
+<summary><b>I have months of old sessions. Does the first load bury me in cards?</b></summary>
+
+Every session gets a card, but old ones land out of the way. A session that ended with `/ship` or `/deploy`, or that nobody touched for a week, starts in Done. One you used in the last day starts in Doing, and the rest start in Ideas. The Done column shows the newest few, and search reaches all of them.
+
+</details>
+
+<details>
+<summary><b>I run several sessions in parallel, some in worktrees. How do they map to cards?</b></summary>
+
+Each session gets its own card, so eight parallel sessions on one feature make eight cards. **Consolidate** on a column groups the cards that are one piece of work so you can merge them, and a merged card keeps every session. Claude Code files a session under the folder it ran in, so on the global board a worktree is its own project, named after its folder. Once a worktree's folder is deleted, the board stops reading its sessions; the cards it already made stay. A repo board reads only sessions run in the repo's own folder.
+
+</details>
+
+<details>
+<summary><b>What happens when Claude Code changes its session format?</b></summary>
+
+The board skips any line it can't read, so it fails quietly: cards stop moving, and nothing breaks or gets written to your sessions. It doesn't warn you yet. A warning when a scan finds sessions but can't read any of them is a fair ask, and the next thing I'd add.
 
 </details>
 
