@@ -297,13 +297,28 @@ What I'd tell someone doing the same: Claude writes a passing test quickly, and 
 
 Other tools cover some of this, and a few do much more. I read each one's docs on December 8, 2026.
 
-| Tool | What it does | Pick it when |
-|---|---|---|
-| [`claude --resume`](https://code.claude.com/docs/en/sessions) | Claude Code's own session picker. It searches sessions with `/`, previews one with Space, and Ctrl+A widens it from this project to every project on the machine. | Finding a session is all you need. It's already installed. |
-| [Claude Code's task list](https://code.claude.com/docs/en/interactive-mode) | Claude's to-do checklist for multi-step work, shown with Ctrl+T. `CLAUDE_CODE_TASK_LIST_ID` shares one list across sessions. | You want to see the steps inside one job. Zenboard tracks the jobs. |
-| [Vibe Kanban](https://github.com/BloopAI/vibe-kanban) | Plans work as kanban issues, then runs coding agents in workspaces, each with a branch, a terminal and a dev server. It reviews diffs, opens pull requests and supports more than ten agents. | You want the board to run the agents. Its README says the project is sunsetting, so read the announcement first. |
-| [Kanban Code](https://github.com/langwatch/kanban-code) | A native macOS and Windows app that runs Claude Code agents in parallel. A card links the session, its git worktree, its tmux terminals and its GitHub pull request. Claude Code hooks move cards in real time, and it can notify your phone. It also finds your past sessions in `~/.claude/projects/`. | You want live status, worktrees and pull requests managed from the board. It's the closest to Zenboard and does more. |
-| [GitHub Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects) | A table, board and roadmap built from your issues, pull requests and draft issues, with built-in automation. | A team plans its work on GitHub. |
+✅ yes · ❌ no · ➖ not in the docs I read
+
+| | Zenboard | [Resume picker](https://code.claude.com/docs/en/sessions) | [Task list](https://code.claude.com/docs/en/interactive-mode) | [Vibe Kanban](https://github.com/BloopAI/vibe-kanban) | [Kanban Code](https://github.com/langwatch/kanban-code) | [GitHub Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects) |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| Shows the Claude Code sessions you already ran | ✅ | ✅ | ❌ | ➖ | ✅ | ❌ |
+| A card for each piece of work, on a board | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ |
+| Cards move on their own | ✅ on page load | ❌ | ❌ | ➖ | ✅ live, via hooks | ✅ built-in automation |
+| Resume a session from its card | ✅ | ✅ | ❌ | ➖ | ✅ | ❌ |
+| Starts and runs agents for you | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ |
+| Git worktrees and pull requests | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ pull requests |
+| Nothing to install in Claude Code (no hooks) | ✅ | ✅ | ✅ | ➖ | ❌ | ✅ |
+| Lists your skills, workflows and agents, with diagrams | ✅ | ❌ | ❌ | ➖ | ➖ | ❌ |
+| Ranks open work against one goal | ✅ | ❌ | ❌ | ➖ | ➖ | ❌ |
+| Runs on | macOS, Linux | anywhere Claude Code runs | anywhere Claude Code runs | `npx`, or self-hosted | macOS 26, Windows | the web |
+
+**Pick another one when:**
+
+- **Resume picker (`claude --resume`):** finding a session is all you need. It's already installed: `/` searches, Space previews, and Ctrl+A widens it to every project.
+- **Claude Code's task list:** you want the steps inside one job (Ctrl+T). Zenboard tracks the jobs.
+- **Vibe Kanban:** you want the board to run the agents, with a workspace, branch and dev server each. Its README says the project is sunsetting, so read the announcement first.
+- **Kanban Code:** you want live status, worktrees, tmux terminals and pull requests managed from the board, plus phone notifications. It's the closest to Zenboard and does more.
+- **GitHub Projects:** a team plans its work on GitHub.
 
 Zenboard is the small one. It reads the session files Claude Code already writes and starts no agents. It installs no hooks, never talks to GitHub and sends no telemetry. The cost of that choice: it learns a session changed when you load the page, and it knows nothing about your branches or pull requests.
 
