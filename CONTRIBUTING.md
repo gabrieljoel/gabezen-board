@@ -68,6 +68,7 @@ To try your changes on a real board, run `node bin/zenboard.mjs serve --port 131
 | `data/` | The defaults `zenboard init` copies: columns, labels, terminal |
 | `.board-template/`, `.claude-plugin/` | The `CLAUDE.md` a new board gets, and the plugin marketplace file |
 | `scripts/demo.mjs` | `npm run demo`: a board of sample cards |
+| `scripts/record.mjs` | `npm run record`: films the demo board into `docs/img/demo.gif` (needs ffmpeg) |
 | `test/` | The tests, one file per part, all against temp boards |
 
 ## Rules for the code

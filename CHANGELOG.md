@@ -4,6 +4,16 @@ Every change worth knowing about, newest first. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Fixed
+
+- `zenboard serve` on a port that's taken says so in one line and names the next port to try. It printed Node's stack trace.
+- Pressing Enter in a form within 20 milliseconds of the board redrawing reloaded the page and saved nothing. htmx now wires a redrawn form at once.
+
+### Changed
+
+- CI must pass on Ubuntu with Node 22 and 24, with Hugo pinned. The macOS job still runs and no longer blocks.
+- `npm run record` films the demo board into the README's GIF.
+
 ## [0.1.0] - 2026-12-07
 
 The first public release, taken out of the board I run gabezen.com's own work on.

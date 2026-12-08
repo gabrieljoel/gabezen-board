@@ -1,3 +1,5 @@
 node_modules/
 .build/
 .board/
+# Launch drafts and the demo film (npm run record)
+.launch/

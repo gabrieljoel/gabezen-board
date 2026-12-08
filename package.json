@@ -47,7 +47,8 @@
     "test": "node --test test/*.test.mjs",
     "flow": "node test/flow.mjs",
     "mutants": "node test/mutants.mjs",
-    "demo": "node scripts/demo.mjs"
+    "demo": "node scripts/demo.mjs",
+    "record": "node scripts/record.mjs"
   },
   "dependencies": {
     "js-yaml": "^4.1.0"
