@@ -37,7 +37,6 @@
 
 ## 🌀 The problem
 
-<sub>1 of 11 · <a href="#top">↑ the map</a> · next: <a href="#who-its-for">Who it's for ↓</a></sub>
 
 **I have ADHD.** I start a Claude Code session, get pulled into another, and half-done work piles up where I can't see it.
 
@@ -54,7 +53,6 @@ Since November 14, 2026, it has held **332 cards and 276 Claude Code sessions** 
 
 ## 🙋 Who it's for
 
-<sub>2 of 11 · <a href="#top">↑ the map</a> · next: <a href="#what-you-get">What you get ↓</a></sub>
 
 - **ADHD brains, and anyone who starts ten things at once.** If work you can't see stops existing for you, the board keeps it in view without asking you to maintain it.
 - **People who run several Claude Code sessions a day** and lose track of which one was which.
@@ -66,7 +64,6 @@ It's not built for a team planning together, or for running agents in parallel. 
 
 ## 🎁 What you get
 
-<sub>3 of 11 · <a href="#top">↑ the map</a> · next: <a href="#install">Install ↓</a></sub>
 
 <p align="center"><img src="docs/img/flow.png" alt="1. You start a Claude Code session. 2. The session gets a card. 3. /handoff saves the next step. 4. /ship moves it to Done." width="100%"></p>
 
@@ -153,11 +150,11 @@ Terminal.app works out of the box, and `terminal.yaml` has ready-made lines for 
 - **A workflow, drawn from its file.** Click one and the board draws its phases in the order they run, with each phase's agents as keys colored by the job each one does. Hover a key to see what that agent is told and what it hands back. The file is parsed as text and never run.
 - **A skill, with how often you ran it.** When to use it, how to call it, what it mentions and what mentions it. Used is counted from your sessions.
 
-<details>
-<summary><b>See it: three pictures of the Tools page</b></summary>
-<br>
-
 <img src="docs/img/tools-workflow.png" alt="A release workflow drawn as eight numbered phases with an agent key under each, a dashed box around the three phases of a second workflow it calls, a hover card for one agent, and its four arguments in rows below" width="100%">
+
+<details>
+<summary><b>See two more pictures: the list and a skill</b></summary>
+<br>
 
 <table>
 <tr>
@@ -176,7 +173,6 @@ Terminal.app works out of the box, and `terminal.yaml` has ready-made lines for 
 
 ## 🚀 Install
 
-<sub>4 of 11 · <a href="#top">↑ the map</a> · next: <a href="#how-it-works">How it works ↓</a></sub>
 
 <p align="center"><img src="docs/img/start.png" alt="1. You paste one prompt into Claude Code. 2. Claude installs it, asking before each install, and the board opens at localhost:1317. 3. You type /tour: about ten minutes on your own board, one step at a time. The Return key mascot from gabezen.com points at the three steps." width="100%"></p>
 
@@ -270,7 +266,6 @@ The step-by-step walkthrough and the config files are in **[docs/usage.md](docs/
 
 ## ⚙️ How it works
 
-<sub>5 of 11 · <a href="#top">↑ the map</a> · next: <a href="#how-it-compares">How it compares ↓</a></sub>
 
 <p align="center"><img src="docs/img/how.png" alt="1. Claude Code writes each session to a .jsonl file under ~/.claude/projects. 2. Zenboard reads the new lines on each page load and never writes to those files. 3. Each card is one Markdown file that lists its sessions. 4. Open runs claude --resume on a card's session in a new terminal, in its project. No hooks, no MCP server, nothing changed in ~/.claude." width="100%"></p>
 
@@ -293,7 +288,6 @@ The long version, with what each choice costs, is in [docs/rationale.md](docs/ra
 
 ## ⚖️ How it compares
 
-<sub>6 of 11 · <a href="#top">↑ the map</a> · next: <a href="#what-it-reads-writes-and-sends">What it reads, writes and sends ↓</a></sub>
 
 Other tools cover some of this, and a few do much more. I read each one's docs on December 8, 2026.
 
@@ -333,7 +327,6 @@ Sources for the other two: Vibe Kanban's docs on [issues](https://vibekanban.com
 
 ## 🔒 What it reads, writes and sends
 
-<sub>7 of 11 · <a href="#top">↑ the map</a> · next: <a href="#security">Security ↓</a></sub>
 
 <p align="center"><img src="docs/img/privacy.png" alt="Reads: your session files in ~/.claude/projects, and from each only the title, timestamps, folder, slash commands and the names of the skills, agents and workflows it called. Writes: only its own folder, ~/.zenboard or a repo's .board. Sends: only when you press Prioritize or Consolidate, through your own claude CLI: your ONE THING and each open card's title, column, label, what it waits on and the first 300 characters of its notes. No account, no telemetry, no network code of its own." width="100%"></p>
 
@@ -359,7 +352,6 @@ It writes nothing to `~/.claude` and nothing in a repo outside `.board/`.
 
 ## 🛡️ Security
 
-<sub>8 of 11 · <a href="#top">↑ the map</a> · next: <a href="#limits">Limits ↓</a></sub>
 
 The board is a web server that can open a terminal, so I treat a web page in your browser and a repo you cloned as attackers.
 
@@ -375,7 +367,6 @@ Each of these has a test in `test/`. A review before this release found five hol
 
 ## 🚧 Limits
 
-<sub>9 of 11 · <a href="#top">↑ the map</a> · next: <a href="#how-i-built-it-with-claude-code">How I built it with Claude Code ↓</a></sub>
 
 - **It depends on a file format Anthropic doesn't document.** A Claude Code update can change the session files.
   - The board skips any line it can't read, so it fails quietly: cards stop moving until I catch up, and nothing breaks.
@@ -400,7 +391,6 @@ Zenboard is not affiliated with Anthropic.
 
 ## 🛠️ How I built it with Claude Code
 
-<sub>10 of 11 · <a href="#top">↑ the map</a> · next: <a href="#questions">Questions ↓</a></sub>
 
 <p align="center"><img src="docs/img/numbers.png" alt="23 days on my own work before I released it. 300 tests that run in under 10 seconds. 20 steps clicked through in a real browser. 5 security holes found by a review before release, all fixed. 12 breaks no test caught, until each got a test." width="100%"></p>
 
@@ -429,7 +419,6 @@ Zenboard is not affiliated with Anthropic.
 
 ## ❓ Questions
 
-<sub>11 of 11 · <a href="#top">↑ the map</a></sub>
 
 <details>
 <summary><b>Do I have to change how I use Claude Code?</b></summary>
@@ -494,6 +483,6 @@ I'm Gabe. I set up Claude for firms that bill clients, and I build my own tools 
 
 ## 📄 License
 
-[MIT](LICENSE). The fonts (Inter, JetBrains Mono) are under the SIL Open Font License, and the icons are [Phosphor](https://phosphoricons.com) (MIT).
+[MIT](LICENSE). The fonts (Inter, JetBrains Mono) are under the SIL Open Font License, and the icons are [Phosphor](https://phosphoricons.com) (MIT). The mascot (the Return key in `docs/brand/kip/` and the pictures that show him) is gabezen.com's brand art and isn't under the MIT license. Details in [NOTICE.md](NOTICE.md).
 
 <p align="center"><a href="https://gabezen.com">gabezen.com</a></p>

@@ -37,7 +37,8 @@
     "serve.mjs",
     "consolidate.md",
     "prioritize.md",
-    "docs/*.md"
+    "docs/*.md",
+    "NOTICE.md"
   ],
   "engines": {
     "node": ">=22"
