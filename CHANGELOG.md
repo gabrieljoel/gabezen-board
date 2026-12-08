@@ -11,7 +11,7 @@ Every change worth knowing about, newest first. The format follows [Keep a Chang
 
 ### Changed
 
-- CI must pass on Ubuntu with Node 22 and 24, with Hugo pinned. The macOS job still runs and no longer blocks.
+- CI must pass on Ubuntu with Node 22 and 24, with Hugo pinned. macOS runs in its own workflow (macos.yml), so a runner that never starts can't hold the tests badge.
 - `npm run record` films the demo board into the README's GIF.
 - The demo board has a fuller sample `.claude/`: a release workflow that calls a second one, skills that name each other, and sample sessions, so the Tools page shows use counts. `npm run shots` takes the README's Tools pictures from it.
 

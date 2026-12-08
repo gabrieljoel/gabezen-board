@@ -1,0 +1,27 @@
+name: macOS
+
+# macOS is where the board is used, so it's tested too, but in its own workflow: GitHub's macOS runners are sometimes
+# never assigned, and a job waiting on one shouldn't hold the README's tests badge (test.yml) at pending or failing
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: macOS, Node 24
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: brew install hugo
+      - run: hugo version
+      - run: npm ci
+      - run: npm test

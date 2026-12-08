@@ -515,8 +515,9 @@ $flow-station: 10.5rem;
 }
 
 .flow-step { position: relative; display: flex; flex-direction: column; gap: 0.35rem; }
-// The arrow to the next station; a row's last one points on to the next row
-.flow-step:not(:last-child)::after {
+// The arrow to the next station; a row's last one points on to the next row. A step a called workflow follows gets
+// none: the workflow's dashed box takes the whole next row and its caption says what runs
+.flow-step:not(:last-child, :has(+ .flow-group))::after {
   position: absolute;
   top: 0;
   right: -0.9rem;

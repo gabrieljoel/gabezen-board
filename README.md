@@ -266,7 +266,7 @@ Each of these has a test in `test/`. A review before this release found three wa
 ## Limits
 
 - **It depends on a file format Anthropic doesn't document.** Zenboard reads Claude Code's session files, and a Claude Code update can change them. If that happens the board stops updating cards until I catch up. It can't damage your sessions, because it never writes to them. Zenboard is not affiliated with Anthropic.
-- **macOS is where it's used.** I run it on macOS every day. CI must pass on Ubuntu with Node 22 and 24. It also runs the tests on macOS, but that job doesn't block a change, because GitHub's macOS runners sometimes never start. On Linux, Open in Claude Code needs one line of config (see Questions). Windows is untested.
+- **macOS is where it's used.** I run it on macOS every day. CI must pass on Ubuntu with Node 22 and 24. It also runs them on macOS in a separate workflow, because GitHub's macOS runners sometimes never start and a test badge shouldn't wait on them. On Linux, Open in Claude Code needs one line of config (see Questions). Windows is untested.
 - **It's version 0.1.0.** It ran for three weeks inside my site's repo and was made into a standalone tool on December 7, 2026. The global board came with that step, so it has had the least use.
 - **One person, one machine.** There are no accounts and no sync. A repo board is shared the way the code is, through git.
 - **The server has no login.** Anything running as you on your machine can already read your sessions, so the board doesn't defend against it.
