@@ -433,6 +433,7 @@ test('every answer carries the security headers: no framing, no sniffing, no ref
   const html = (await request(port, 'GET', '/')).body;
   assert.doesNotMatch(html, /hx-on/, 'no inline htmx handlers, which need eval');
   assert.match(html, /"allowEval": false/);
+  assert.match(html, /"defaultSettleDelay": 0/, 'a swapped-in form is wired at once, so an Enter right after a swap is never a plain GET (npm run flow)');
   assert.doesNotMatch(html, /<script(?![^>]*\bsrc="\/[a-z.-]+\.js")/, 'every script is a file the board serves, none inline');
 });
 

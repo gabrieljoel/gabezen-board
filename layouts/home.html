@@ -28,7 +28,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Board</title>
-  <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false}'>
+  {{- /* defaultSettleDelay 0: htmx wires a swapped-in form only when it settles, 20ms after the swap by default. An
+    Enter in that gap was a plain browser submit (GET /?text=…) that saved nothing; at 0 the swap wires it at once */}}
+  <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false, "defaultSettleDelay": 0}'>
   <link rel="stylesheet" href="/board.css">
   <script src="/htmx.min.js"></script>
 </head>
