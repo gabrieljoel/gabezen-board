@@ -11,7 +11,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-FFAEFA?style=flat-square&labelColor=1E2136"></a>
   <a href="https://github.com/gabrieljoel/gabezen-board/actions"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/gabrieljoel/gabezen-board/test.yml?style=flat-square&label=tests&labelColor=1E2136"></a>
-  <img alt="Node 20+" src="https://img.shields.io/badge/node-20%2B-C4C8E8?style=flat-square&labelColor=1E2136">
+  <img alt="Node 22+" src="https://img.shields.io/badge/node-22%2B-C4C8E8?style=flat-square&labelColor=1E2136">
 </p>
 
 <p align="center">
@@ -100,7 +100,7 @@ Type your ONE THING into the box at the top (from Gary Keller: the one thing tha
 
 You need:
 
-- [Node](https://nodejs.org) 20 or later.
+- [Node](https://nodejs.org) 22 or later.
 - [Hugo](https://gohugo.io/installation/) 0.162 or later, which draws the pages (`brew install hugo`). The version in Ubuntu's and Debian's `apt` is older than that, so on Linux take a release from Hugo's site. `zenboard serve` tells you if yours is missing or too old.
 - [Claude Code](https://claude.com/claude-code), since its sessions are what the board shows.
 - macOS or Linux. Windows is untested.

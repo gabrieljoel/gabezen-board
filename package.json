@@ -40,7 +40,7 @@
     "docs/*.md"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "build:css": "sass --no-source-map --style=compressed --load-path=assets --silence-deprecation=import --silence-deprecation=global-builtin --silence-deprecation=color-functions assets/board.scss static/board.css",
