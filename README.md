@@ -20,7 +20,12 @@
   <a href="#what-it-reads-and-writes">What it reads and writes</a> ·
   <a href="#limits">Limits</a> ·
   <a href="#why-its-built-this-way">Why it's built this way</a> ·
+  <a href="#how-it-compares">How it compares</a> ·
   <a href="docs/board.md">Docs</a>
+</p>
+
+<p align="center">
+  <img src="docs/img/demo.gif" alt="Half a minute of the demo board: an idea typed in becomes a card, cards move to Next and Done, a card opens to show its handoff and its Claude sessions, Prioritize stars the card to do next, and the Tools page draws a workflow" width="100%">
 </p>
 
 ---
@@ -267,6 +272,32 @@ The short version is below. The long one, with what each choice costs, is in [do
 - **Few features, on purpose.** No subtasks, tags, due dates, manual priorities or drag and drop. Each move is a button the column's rules allow, so a click and a Claude session follow the same rules.
 - **Local and boring tech.** Node's standard library, one YAML parser, Hugo and htmx. That's about 2,700 lines of JavaScript (2,400 on the server, 270 in the browser) with 4,000 lines of tests. Hugo reports 0.04 seconds to build a 40-card board, so the server rebuilds the whole page after every change.
 - **Claude runs lean.** My first Prioritize run read 137k tokens, because `claude -p` loaded every MCP server, skill and setting first. With all of that turned off, the same run read 1.2k, about a cent at API prices.
+
+## How I built it with Claude Code
+
+Claude Code wrote this code, one session at a time, and I directed it and read what came back. The commits carry its co-author line. Here is how that went, with the numbers.
+
+- **It lived in another repo first.** The board's first commit is from November 14, 2026, in my site's repo, where it replaced an `OPEN.md` file. I ran my own work on it for 23 days before taking it out on December 7. Most features exist because I needed them that week.
+- **Tests from the first commit.** That commit came with 159 tests. Today `npm test` runs 299 tests against temporary boards in under 10 seconds, and `npm run flow` clicks through 20 steps in a real browser against a fake Claude. The rule in [CONTRIBUTING.md](CONTRIBUTING.md) is the one I gave Claude: a new behavior comes with a test that fails without it.
+- **Mutation testing caught the test suite lying.** `npm run mutants` ([test/mutants.mjs](test/mutants.mjs)) breaks the code one line at a time and runs the tests against each break. At first it reported every break caught. One test failed in any copy outside the repo's folder, so every break looked caught. With that fixed, 12 breaks had slipped through. Each got a test, and the 19 breaks no input can tell apart are listed in the file with a reason each.
+- **A security review before release found five holes.** Three let a cloned repo run commands on your machine, and two let it hand Hugo its own config or templates. Each is fixed with a test that fails without the fix. [SECURITY.md](SECURITY.md) lists them.
+- **The browser test earned its keep.** While I prepared this release, `npm run flow` failed 7 of 12 runs on one step. htmx wires up a redrawn form 20 milliseconds after it draws it, and an Enter inside that gap reloaded the page and saved nothing. A real person rarely types that fast, and a script always does. After the fix it passed 10 runs in a row.
+
+What I'd tell someone doing the same: Claude writes a passing test quickly, and a passing test proves little. The mutation run and the browser loop told me which tests could fail.
+
+## How it compares
+
+Other tools cover some of this, and a few do much more. I read each one's docs on December 8, 2026.
+
+| Tool | What it does | Pick it when |
+|---|---|---|
+| [`claude --resume`](https://code.claude.com/docs/en/sessions) | Claude Code's own session picker. It searches sessions with `/`, previews one with Space, and Ctrl+A widens it from this project to every project on the machine. | Finding a session is all you need. It's already installed. |
+| [Claude Code's task list](https://code.claude.com/docs/en/interactive-mode) | Claude's to-do checklist for multi-step work, shown with Ctrl+T. `CLAUDE_CODE_TASK_LIST_ID` shares one list across sessions. | You want to see the steps inside one job. Zenboard tracks the jobs. |
+| [Vibe Kanban](https://github.com/BloopAI/vibe-kanban) | Plans work as kanban issues, then runs coding agents in workspaces, each with a branch, a terminal and a dev server. It reviews diffs, opens pull requests and supports more than ten agents. | You want the board to run the agents. Its README says the project is sunsetting, so read the announcement first. |
+| [Kanban Code](https://github.com/langwatch/kanban-code) | A native macOS and Windows app that runs Claude Code agents in parallel. A card links the session, its git worktree, its tmux terminals and its GitHub pull request. Claude Code hooks move cards in real time, and it can notify your phone. It also finds your past sessions in `~/.claude/projects/`. | You want live status, worktrees and pull requests managed from the board. It's the closest to Zenboard and does more. |
+| [GitHub Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects) | A table, board and roadmap built from your issues, pull requests and draft issues, with built-in automation. | A team plans its work on GitHub. |
+
+Zenboard is the small one. It reads the session files Claude Code already writes and starts no agents. It installs no hooks, never talks to GitHub and sends no telemetry. The cost of that choice: it learns a session changed when you load the page, and it knows nothing about your branches or pull requests.
 
 ## Questions
 
