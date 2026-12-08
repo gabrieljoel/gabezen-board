@@ -92,7 +92,7 @@ The Tools page reads `.claude/` (the repo's, or `~/.claude` on the global board)
 
 <img src="docs/img/tools-skill.png" alt="The /release skill's page: when to use it, how to call it with its argument, the four tools it mentions, the two that mention it, used 9 times, and the skill's own text below" width="100%">
 
-**A skill, with how often you ran it.** A skill's page shows when to use it, how to call it with its arguments, the tools it mentions and the ones that mention it, with the skill's own text underneath. Used is counted from your sessions: each time you typed its `/command` or Claude called it, and the day of the last one. I check that number before I improve a skill, because some of mine I wrote once and never ran again.
+**A skill, with how often you ran it.** A skill's page shows when to use it, how to call it with its arguments, the tools it mentions and the ones that mention it, with the skill's own text underneath. Used is counted from your sessions: each time you typed its `/command` or Claude called it, and the day of the last one.
 
 ## Long work gets a plan you can see
 
