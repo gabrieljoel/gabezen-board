@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- The README's ONE THING picture: the goal, the Prioritize call, the ranking it gives back. The cards and reasons are
+     the demo board's (scripts/demo.mjs), so the picture matches what npm run demo shows (docs/brand/README.md). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zenboard: the ONE THING</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .row { gap: 0; }
+  .win.goal { flex: 0.9; }
+  .win.rank { flex: 1.5; }
+  .field { margin-top: 11px; border: 2px dashed var(--ink); background: #fff; padding: 9px 10px; font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .snip { margin-top: 11px; border: 1.5px solid var(--ink); background: var(--night); color: var(--night-text); padding: 7px 8px;
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.6; white-space: nowrap; overflow: hidden; }
+  .snip .dim { color: var(--chrome); }
+  .snip .hl { color: var(--pink); font-weight: 700; }
+  ol { list-style: none; padding: 0; margin-top: 10px; display: grid; gap: 7px; }
+  li { border: 1.5px solid var(--ink); background: #fff; padding: 6px 9px; font-size: 13.5px; line-height: 1.3; }
+  li b { display: block; font-size: 14px; }
+  li span { color: var(--muted); }
+  li.next { background: var(--pink); box-shadow: 3px 3px 0 var(--ink); }
+  li.next b::before { content: "★ DO NEXT · "; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; }
+  li.drop { border-style: dashed; background: var(--paper); }
+  li.drop b::before { content: "DROP? · "; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; }
+  .foot { margin-top: 22px; display: flex; align-items: center; gap: 10px; }
+  .foot span.note { margin-left: auto; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="win goal"><div class="bar">1 · You write it</div><div class="body">
+      <b class="h">Your ONE THING</b>
+      <div class="field">Get the first 100 paying Pro customers</div>
+      <p>The one goal that makes everything else easier or unnecessary.</p>
+    </div></div>
+    <div class="arrow">→</div>
+    <div class="win amber goal"><div class="bar">2 · You press it</div><div class="body">
+      <b class="h">Prioritize</b>
+      <div class="snip"><span class="dim">$</span> claude -p<br><span class="dim">no tools, no MCP</span><br><span class="hl">~1,200 tokens</span></div>
+      <p>One call on your own Claude login.</p>
+    </div></div>
+    <div class="arrow">→</div>
+    <div class="win pink rank"><div class="bar">3 · You get back</div><div class="body">
+      <b class="h">Every open card, ranked, with a reason</b>
+      <ol>
+        <li class="next"><b>Stripe checkout for the Pro plan</b><span>Nobody can pay for Pro until checkout works.</span></li>
+        <li><b>2 · Rewrite the onboarding emails</b><span>New Pro trials need emails that show them the paid features.</span></li>
+        <li><b>3 · Fix the flaky login test on CI</b><span>Red CI slows every release, checkout included.</span></li>
+        <li class="drop"><b>Upgrade to Node 24</b><span>Doesn't move Pro signups; revisit after launch.</span></li>
+      </ol>
+    </div></div>
+  </div>
+  <div class="foot">
+    <span class="key paper">It moves no card</span><span class="key paper">You decide</span>
+    <span class="note">One goal on screen, one card that says what's next.</span>
+  </div>
+</body>
+</html>

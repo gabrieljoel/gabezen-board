@@ -7,7 +7,7 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ALL = ['how', 'privacy', 'numbers'];
+const ALL = ['how', 'privacy', 'numbers', 'one-thing'];
 const WIDTH = 880; // the body width in base.css, about the width GitHub draws a README at
 const SCALE = 2;
 

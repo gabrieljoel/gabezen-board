@@ -46,26 +46,17 @@ It's not built for a team planning together, or for running agents in parallel. 
 
 <p align="center"><img src="docs/img/flow.png" alt="1. You start a Claude Code session. 2. The session gets a card. 3. /handoff saves the next step. 4. /ship moves it to Done." width="100%"></p>
 
+### One goal, one next card
+
+<p align="center"><img src="docs/img/one-thing.png" alt="1. You write your ONE THING: Get the first 100 paying Pro customers. 2. You press Prioritize: one claude -p call with no tools or MCP, about 1,200 tokens. 3. You get back every open card ranked with a reason: do next, Stripe checkout for the Pro plan, because nobody can pay for Pro until checkout works; then the onboarding emails and the flaky CI test; and Upgrade to Node 24 suggested as a drop. It moves no card; you decide." width="100%"></p>
+
+The idea comes from Gary Keller's *The ONE Thing*: ask what single thing would make everything else easier or unnecessary, and do that first. A board full of open work makes that question hard to answer, so Zenboard keeps it at the top. Write your ONE THING in the box above the columns and press **Prioritize**. One `claude -p` call ranks every open card against it, gives each a reason, stars the one card to do next and suggests up to three to drop. It moves nothing: the decision stays yours. When the ONE THING changes, the board says the ranking is stale.
+
+This is the part I use most on a scattered day. Instead of choosing among forty cards, I look at one star. **Consolidate** works the same way on one column: it groups the cards that are one piece of work, so you can merge them.
+
 ### A board that keeps itself
 
-<table>
-<tr>
-<td width="50%" valign="top">
-
-**No cards to type.** A new session gets a card. Use the session today and its card moves to Doing. End it with `/ship` or `/deploy` and it moves to Done, and a Doing card nobody touched for a week goes there too. A card you move by hand stays put until you use its session again.
-
-The rules are guesses, and a session you opened for one question still gets a card. Drop it or merge it.
-
-</td>
-<td width="50%" valign="top">
-
-**Ask Claude what matters most.** Type your ONE THING at the top and press **Prioritize**. One `claude -p` call ranks the open cards against it, gives each a reason, stars the card to do next and suggests up to three to drop. It moves nothing.
-
-A run read about 1,200 tokens in my test. **Consolidate** works the same way on one column: it groups the cards that are one piece of work, so you can merge them.
-
-</td>
-</tr>
-</table>
+**No cards to type.** A new session gets a card. Use the session today and its card moves to Doing. End it with `/ship` or `/deploy` and it moves to Done, and a Doing card nobody touched for a week goes there too. A card you move by hand stays put until you use its session again. The rules are guesses, and a session you opened for one question still gets a card. Drop it or merge it.
 
 ### Pick any session back up
 
