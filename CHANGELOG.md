@@ -4,6 +4,11 @@ Every change worth knowing about, newest first. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- `/tour`, a hands-on first walkthrough of the board in Claude Code, one step at a time on your own sessions.
+- A prompt in the README to paste into Claude Code: it installs Hugo and Zenboard, starts the board and points to `/tour`.
+
 ## [0.1.2] - 2026-12-08
 
 ### Changed

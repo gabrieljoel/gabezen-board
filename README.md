@@ -123,6 +123,18 @@ This is the part I use most on a scattered day. Instead of choosing among forty 
 
 ## Install
 
+**The easy way: paste this into Claude Code.** It installs everything, starts the board and tells you what to type next.
+
+```text
+Install Zenboard (github.com/gabrieljoel/gabezen-board) for me. Check `hugo version` first: if Hugo is missing or older than 0.162, install it (brew install hugo on macOS, sudo snap install hugo on Linux, not apt). Then run `npm install -g github:gabrieljoel/gabezen-board#v0.1.2` and `zenboard init --global`, start it in the background with `nohup zenboard serve > /tmp/zenboard-1317.log 2>&1 &`, and open http://localhost:1317 once the log says the board is up. Ask me before each install. When it's running, tell me to type these two lines myself, then /tour for a walkthrough:
+/plugin marketplace add gabrieljoel/gabezen-board
+/plugin install zenboard@gabezen
+```
+
+`/tour` is a hands-on walkthrough on your own board: set your ONE THING, add an idea, press Prioritize, pick a card back up, hand off. About ten minutes, one step at a time.
+
+**Or by hand:**
+
 ```bash
 brew install hugo           # Linux: sudo snap install hugo
 npm install -g github:gabrieljoel/gabezen-board#v0.1.2
@@ -148,7 +160,7 @@ That's a working board. The first load reads your existing sessions, so the card
 <details>
 <summary><b>Optional: make Claude sessions use the board</b> (two steps)</summary>
 
-First, add the skills (`/card`, `/handoff`, `/board`, `/prioritize`, `/project-plan`) in Claude Code:
+First, add the skills (`/tour`, `/card`, `/handoff`, `/board`, `/prioritize`, `/project-plan`) in Claude Code:
 
 ```
 /plugin marketplace add gabrieljoel/gabezen-board
