@@ -49,7 +49,7 @@ export const portTaken = (port) => `Port ${port} is taken. A board may already b
 /** What the build-failed page tells you to do, from the file Hugo's error names: a card, Hugo missing, or anything else. */
 export function buildHint(error) {
   if (/[/\\]cards[/\\][^/\\\s"]+\.md/.test(error)) return 'Fix the card Hugo names (zenboard check), then reload.';
-  if (/spawn hugo ENOENT/i.test(error)) return 'Zenboard needs Hugo to draw the board: install it (brew install hugo, or gohugo.io/installation), then restart with zenboard serve.';
+  if (/spawn hugo ENOENT/i.test(error)) return 'Zenboard needs Hugo to draw the board: install it (brew install hugo on macOS, sudo snap install hugo on Linux), then restart with zenboard serve.';
   return 'Fix the file Hugo names below, then reload. It isn\'t a card.';
 }
 

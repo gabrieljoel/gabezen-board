@@ -12,7 +12,7 @@ const HELP = `zenboard: a local kanban board for your Claude Code sessions, skil
 
   zenboard init --global            one board for all your projects, in ~/.zenboard (recommended)
   zenboard init                     a board for this repo alone, in .board/ (wins over the global one here)
-  zenboard serve [--port 1317]      run the board at http://localhost:1317 (needs Hugo 0.162+: brew install hugo)
+  zenboard serve [--port 1317]      run the board at http://localhost:1317 (needs Hugo 0.162+: brew install hugo, or snap on Linux)
   zenboard projects                 the projects the global board tracks
 
 Every command finds the nearest .board/ above the current folder, else ~/.zenboard.

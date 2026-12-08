@@ -29,7 +29,7 @@ Open an issue first. Say which problem it solves, who has that problem, and what
 
 ## Set up
 
-You need Node 22 or newer, [Hugo](https://gohugo.io/installation/) 0.162 or newer (`brew install hugo` on macOS) and git. Claude Code is only needed to try the skills and Prioritize by hand. The tests use a fake `claude`.
+You need Node 22 or newer, [Hugo](https://gohugo.io/installation/) 0.162 or newer (`brew install hugo` on macOS, `sudo snap install hugo` on Linux) and git. Claude Code is only needed to try the skills and Prioritize by hand. The tests use a fake `claude`.
 
 ```bash
 git clone https://github.com/gabrieljoel/gabezen-board

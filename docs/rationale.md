@@ -49,7 +49,7 @@ The first day, importing the repo's past sessions turned 157 of its 187 sessions
 
 **Why:** Hugo reports 0.04 seconds to build a 40-card board (about 0.08 with the time to start the process), so the server rebuilds after every change and sends back the whole page. htmx swaps in the board. There's no client state, no partial-page format and no build step for the browser. A broken card shows Hugo's error message and comes back as soon as you fix the file.
 
-**What it costs:** you need Hugo installed, version 0.162 or later. That's one binary (`brew install hugo`), though the one in Ubuntu's and Debian's `apt` is too old. The CSS ships already compiled, so you don't need Sass.
+**What it costs:** you need Hugo installed, version 0.162 or later. That's one command: `brew install hugo` on macOS, `sudo snap install hugo` on Linux (the one in Ubuntu's and Debian's `apt` is too old). The CSS ships already compiled, so you don't need Sass.
 
 ## Private, with a test for each rule
 

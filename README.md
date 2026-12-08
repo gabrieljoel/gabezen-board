@@ -125,6 +125,7 @@ A run read about 1,200 tokens in my test. **Consolidate** works the same way on 
 ## Install
 
 ```bash
+brew install hugo           # Linux: sudo snap install hugo
 npm install -g github:gabrieljoel/gabezen-board#v0.1.1
 zenboard init --global      # one board for all your projects, in ~/.zenboard
 zenboard serve              # runs in the foreground; open http://localhost:1317
@@ -132,14 +133,14 @@ zenboard serve              # runs in the foreground; open http://localhost:1317
 
 That's a working board. The first load reads your existing sessions, so the cards are already there.
 
-**You need** [Node](https://nodejs.org) 22+, [Hugo](https://gohugo.io/installation/) 0.162+ (`brew install hugo`), [Claude Code](https://claude.com/claude-code), and macOS or Linux.
+**You need** [Node](https://nodejs.org) 22+, [Hugo](https://gohugo.io/installation/) 0.162+ (the first line above), [Claude Code](https://claude.com/claude-code), and macOS or Linux.
 
-**Why Hugo?** It turns the card files into the page in about 0.04 seconds, so the server rebuilds the whole board after every click, with no front-end build and no state in the browser. The price is a second binary to install. ([The longer answer](docs/rationale.md).)
+**Why Hugo?** It turns the card files into the page in about 0.04 seconds, so the server rebuilds the whole board after every click, with no front-end build and no state in the browser. ([The longer answer](docs/rationale.md).)
 
 <details>
 <summary><b>Notes on the requirements</b></summary>
 
-- Hugo draws the pages. The version in Ubuntu's and Debian's `apt` is older than 0.162, so on Linux take a release from Hugo's site. `zenboard serve` tells you if yours is missing or too old.
+- Hugo draws the pages. On Linux use the snap (`sudo snap install hugo`): the version in Ubuntu's and Debian's `apt` is older than 0.162. Already have Hugo? `hugo version` shows it, and `zenboard serve` tells you if yours is missing or too old.
 - Windows is untested.
 - The package isn't on npm yet, so the install comes from GitHub, pinned to a release tag. It's named `gabezen-board` and the command it installs is `zenboard`. It has one direct dependency, `js-yaml`.
 
