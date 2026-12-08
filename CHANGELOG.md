@@ -4,6 +4,12 @@ Every change worth knowing about, newest first. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-08
+
+### Changed
+
+- Installing Hugo is the install's first line, and a missing or old Hugo names the command: `brew install hugo` on macOS, `sudo snap install hugo` on Linux.
+
 ## [0.1.1] - 2026-12-08
 
 ### Fixed
@@ -45,6 +51,7 @@ Found by a review before release and fixed in this version. [SECURITY.md](SECURI
 - `zenboard serve` checks for Hugo 0.162 or later and says what to install.
 - Open reports a terminal program that isn't installed. The unhandled error used to stop the server.
 
-[Unreleased]: https://github.com/gabrieljoel/gabezen-board/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/gabrieljoel/gabezen-board/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/gabrieljoel/gabezen-board/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/gabrieljoel/gabezen-board/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/gabrieljoel/gabezen-board/releases/tag/v0.1.0

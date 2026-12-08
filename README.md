@@ -126,7 +126,7 @@ A run read about 1,200 tokens in my test. **Consolidate** works the same way on 
 
 ```bash
 brew install hugo           # Linux: sudo snap install hugo
-npm install -g github:gabrieljoel/gabezen-board#v0.1.1
+npm install -g github:gabrieljoel/gabezen-board#v0.1.2
 zenboard init --global      # one board for all your projects, in ~/.zenboard
 zenboard serve              # runs in the foreground; open http://localhost:1317
 ```

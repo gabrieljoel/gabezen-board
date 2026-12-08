@@ -1,6 +1,6 @@
 {
   "name": "gabezen-board",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A local kanban board for your Claude Code sessions, skills, workflows and agents. Cards follow your sessions on their own.",
   "license": "MIT",
   "author": "Gabe (https://gabezen.com)",
