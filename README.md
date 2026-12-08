@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/img/banner.png" alt="Zenboard: every Claude Code session on one kanban board. It moves the cards for you." width="100%">
+  <img src="docs/img/banner.png" alt="Zenboard: every Claude Code session on one board. Nothing slips through the cracks. Built for ADHD brains." width="100%">
 </p>
 
 <p align="center">
-  <b>A local kanban board that reads the session files Claude Code already writes.</b><br>
+  <b>A kanban board for Claude Code that keeps itself, so half-done work stops slipping through the cracks.</b><br>
   Every session becomes a card, cards move as you work, and any card reopens its session in a terminal.
 </p>
 
@@ -30,9 +30,17 @@
 
 ## The problem
 
-Use Claude Code every day and you end up with dozens of sessions across a handful of repos. `claude --resume` shows a long list, and a TODO file helps until the day you forget to update it.
+I have ADHD. I start a Claude Code session, get pulled into another, and half-done work piles up where I can't see it. `claude --resume` shows a long list of sessions I can't tell apart, and a TODO file works until the day I forget to update it.
 
-I built a board that reads the sessions Claude Code already saves and keeps itself up to date. Since November 14, 2026, it has held **332 cards and 276 Claude Code sessions** of my work on [gabezen.com](https://gabezen.com).
+So I built a board that keeps itself. It reads the sessions Claude Code already saves, so every piece of work gets a card even when I didn't think to make one, and the card moves when I work on it. Since November 14, 2026, it has held **332 cards and 276 Claude Code sessions** of my work on [gabezen.com](https://gabezen.com).
+
+## Who it's for
+
+- **ADHD brains, and anyone who starts ten things at once.** If work you can't see stops existing for you, the board keeps it in view without asking you to maintain it.
+- **People who run several Claude Code sessions a day** and lose track of which one was which.
+- **Anyone who wants one goal on screen.** Write your ONE THING at the top, press Prioritize, and one card gets a star: do this next.
+
+It's not built for a team planning together, or for running agents in parallel. [How it compares](#how-it-compares) names better tools for both.
 
 ## What you get
 
