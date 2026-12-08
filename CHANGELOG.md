@@ -4,6 +4,8 @@ Every change worth knowing about, newest first. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-08
+
 ### Fixed
 
 - `zenboard serve` on a port that's taken says so in one line and names the next port to try. It printed Node's stack trace.
@@ -43,5 +45,6 @@ Found by a review before release and fixed in this version. [SECURITY.md](SECURI
 - `zenboard serve` checks for Hugo 0.162 or later and says what to install.
 - Open reports a terminal program that isn't installed. The unhandled error used to stop the server.
 
-[Unreleased]: https://github.com/gabrieljoel/gabezen-board/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/gabrieljoel/gabezen-board/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/gabrieljoel/gabezen-board/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/gabrieljoel/gabezen-board/releases/tag/v0.1.0

@@ -44,7 +44,7 @@ I built a board that reads the sessions Claude Code already saves and keeps itse
 <tr>
 <td width="50%" valign="top">
 
-**No cards to type.** A new session gets a card. Use the session today and its card moves to Doing. End it with `/ship` or `/deploy` and it moves to Done. A card you move by hand stays put until you use its session again.
+**No cards to type.** A new session gets a card. Use the session today and its card moves to Doing. End it with `/ship` or `/deploy` and it moves to Done, and a Doing card nobody touched for a week goes there too. A card you move by hand stays put until you use its session again.
 
 The rules are guesses, and a session you opened for one question still gets a card. Drop it or merge it.
 
@@ -125,7 +125,7 @@ A run read about 1,200 tokens in my test. **Consolidate** works the same way on 
 ## Install
 
 ```bash
-npm install -g github:gabrieljoel/gabezen-board
+npm install -g github:gabrieljoel/gabezen-board#v0.1.1
 zenboard init --global      # one board for all your projects, in ~/.zenboard
 zenboard serve              # runs in the foreground; open http://localhost:1317
 ```
@@ -134,12 +134,14 @@ That's a working board. The first load reads your existing sessions, so the card
 
 **You need** [Node](https://nodejs.org) 22+, [Hugo](https://gohugo.io/installation/) 0.162+ (`brew install hugo`), [Claude Code](https://claude.com/claude-code), and macOS or Linux.
 
+**Why Hugo?** It turns the card files into the page in about 0.04 seconds, so the server rebuilds the whole board after every click, with no front-end build and no state in the browser. The price is a second binary to install. ([The longer answer](docs/rationale.md).)
+
 <details>
 <summary><b>Notes on the requirements</b></summary>
 
 - Hugo draws the pages. The version in Ubuntu's and Debian's `apt` is older than 0.162, so on Linux take a release from Hugo's site. `zenboard serve` tells you if yours is missing or too old.
 - Windows is untested.
-- The package isn't on npm yet, so the install comes from GitHub. It's named `gabezen-board` and the command it installs is `zenboard`. It has one direct dependency, `js-yaml`.
+- The package isn't on npm yet, so the install comes from GitHub, pinned to a release tag. It's named `gabezen-board` and the command it installs is `zenboard`. It has one direct dependency, `js-yaml`.
 
 </details>
 
@@ -211,20 +213,22 @@ The long version, with what each choice costs, is in [docs/rationale.md](docs/ra
 
 Other tools cover some of this, and a few do much more. I read each one's docs on December 8, 2026.
 
-✅ yes · ❌ no · ➖ not in the docs I read
+✅ yes · ❌ no, or not in its docs
 
 | | Zenboard | [Resume picker](https://code.claude.com/docs/en/sessions) | [Task list](https://code.claude.com/docs/en/interactive-mode) | [Vibe Kanban](https://github.com/BloopAI/vibe-kanban) | [Kanban Code](https://github.com/langwatch/kanban-code) | [GitHub Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects) |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
-| Shows the Claude Code sessions you already ran | ✅ | ✅ | ❌ | ➖ | ✅ | ❌ |
+| Shows the Claude Code sessions you already ran | ✅ | ✅ | ❌ | ❌ only its own | ✅ | ❌ |
 | A card for each piece of work, on a board | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| Cards move on their own | ✅ on page load | ❌ | ❌ | ➖ | ✅ live, via hooks | ✅ built-in automation |
-| Resume a session from its card | ✅ | ✅ | ❌ | ➖ | ✅ | ❌ |
+| Cards move on their own | ✅ on page load | ❌ | ❌ | ❌ you drag them | ✅ live, via hooks | ✅ built-in automation |
+| Resume a session from its card | ✅ | ✅ | ❌ | ✅ its own | ✅ | ❌ |
 | Starts and runs agents for you | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ |
 | Git worktrees and pull requests | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ pull requests |
-| Nothing to install in Claude Code (no hooks) | ✅ | ✅ | ✅ | ➖ | ❌ | ✅ |
-| Lists your skills, workflows and agents, with diagrams | ✅ | ❌ | ❌ | ➖ | ➖ | ❌ |
-| Ranks open work against one goal | ✅ | ❌ | ❌ | ➖ | ➖ | ❌ |
+| Nothing to install in Claude Code (no hooks) | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ |
+| Lists your skills, workflows and agents, with diagrams | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Ranks open work against one goal | ✅ | ❌ | ❌ | ❌ you set priority | ❌ | ❌ |
 | Runs on | macOS, Linux | anywhere Claude Code runs | anywhere Claude Code runs | `npx`, or self-hosted | macOS 26, Windows | the web |
+
+Sources for the other two: Vibe Kanban's docs on [issues](https://vibekanban.com/docs/issue-management) and [sessions](https://vibekanban.com/docs/workspaces/sessions), and Kanban Code's [README](https://github.com/langwatch/kanban-code#readme).
 
 Zenboard is the small one. It starts no agents, installs no hooks and never talks to GitHub. The cost of that choice: it learns a session changed when you load the page, and it knows nothing about your branches or pull requests.
 
@@ -275,9 +279,9 @@ Each of these has a test in `test/`. A review before this release found five hol
 
 ## Limits
 
-- **It depends on a file format Anthropic doesn't document.** A Claude Code update can change the session files. The board would then stop updating cards until I catch up. It can't damage your sessions, because it never writes to them.
+- **It depends on a file format Anthropic doesn't document.** A Claude Code update can change the session files. The board skips any line it can't read, so it fails quietly: cards stop moving until I catch up, and nothing breaks. It can't damage your sessions, because it never writes to them.
 - **macOS is where it's used.** CI must pass on Ubuntu, and on Linux the Open key needs one line of config. Windows is untested.
-- **It's version 0.1.0.** The global board is the newest part and has had the least use.
+- **It's version 0.1.** The global board is the newest part and has had the least use.
 - **One person, one machine.** There are no accounts and no sync. A repo board is shared through git.
 - **The server has no login.** Anything running as you can already read your sessions.
 
