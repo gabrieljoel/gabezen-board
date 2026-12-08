@@ -1,0 +1,116 @@
+<!doctype html>
+<!-- The README's "my head vs. the board" picture: the same jobs twice, loose in a head (one slipping through a crack)
+     and sorted into the board's five columns under the ONE THING. The jobs are the demo board's cards
+     (scripts/demo.mjs). The mascot in the middle is a PNG pose, never redrawn here (docs/brand/README.md). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zenboard: my head vs. the board</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { padding-bottom: 26px; }
+  .scene { display: flex; align-items: flex-start; }
+  .tab { display: inline-block; font: 700 12px var(--mono); letter-spacing: .08em; text-transform: uppercase;
+    padding: 6px 10px; border: 2px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); }
+
+  /* Left: the head, a dashed thought cloud with a crack in its floor */
+  .head { width: 282px; flex: none; }
+  .cloud { position: relative; width: 282px; height: 392px; margin-top: 8px; }
+  .cloud svg { position: absolute; inset: 0; }
+  .job, .note { position: absolute; font-size: 11.5px; line-height: 1.25; }
+  .job { width: 114px; padding: 6px 8px; font-weight: 700; background: #fff; border: 1.5px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink); }
+  .note { padding: 5px 7px; font-family: var(--mono); font-size: 10.5px; font-weight: 600; background: var(--amber);
+    border: 1.5px solid var(--ink); }
+  .job.slip { border-style: dashed; box-shadow: none; background: var(--paper); color: var(--muted); }
+  .gone { position: absolute; left: 8px; top: 358px; width: 96px; font: 700 10.5px/1.3 var(--mono); letter-spacing: .04em;
+    text-transform: uppercase; color: var(--magenta); text-align: right; }
+
+  /* Middle: the mascot, handing the cards over */
+  .mid { width: 138px; flex: none; align-self: center; text-align: center; padding: 0 2px 40px 6px; }
+  .mid img { width: 130px; display: block; margin: 0 auto; }
+  .mid .arrow { width: auto; margin-top: 2px; font-size: 26px; }
+
+  /* Right: the board */
+  .board { flex: 1; min-width: 0; }
+  .board .win { margin-top: 8px; }
+  .one { display: flex; align-items: center; gap: 7px; }
+  .one .lab { font: 700 10px var(--mono); letter-spacing: .08em; padding: 5px 6px; border: 1.5px solid var(--ink); background: #fff;
+    box-shadow: 2px 2px 0 var(--ink); white-space: nowrap; }
+  .one .goal { flex: 1; font-size: 12px; font-weight: 700; padding: 5px 7px; border: 1.5px solid var(--ink); background: #fff;
+    white-space: nowrap; overflow: hidden; }
+  .cols { margin-top: 13px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; align-items: start; }
+  .col > b { display: block; font: 700 9.5px var(--mono); letter-spacing: .07em; text-transform: uppercase;
+    padding-bottom: 4px; border-bottom: 2px solid var(--ink); margin-bottom: 6px; }
+  .card { font-size: 10.5px; line-height: 1.25; font-weight: 700; padding: 5px 5px 6px; background: #fff;
+    border: 1.5px solid var(--ink); margin-bottom: 6px; }
+  .card.next { background: var(--pink); box-shadow: 2px 2px 0 var(--ink); }
+  .card.next::before { content: "★ DO NEXT"; display: block; font: 700 8.5px var(--mono); letter-spacing: .06em; margin-bottom: 3px; }
+  .card.done { background: var(--green); }
+  .card small { display: block; margin-top: 3px; font: 600 8.5px var(--mono); color: var(--muted); }
+  .foot { margin-top: 20px; display: flex; align-items: center; gap: 10px; }
+  .foot span.say { margin-left: auto; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="scene">
+    <div class="head">
+      <span class="tab">My head, 3pm</span>
+      <div class="cloud">
+        <svg viewBox="0 0 282 392" fill="none" stroke="#0F1022" stroke-width="2.5" stroke-linecap="round">
+          <!-- The outline starts and ends at the crack in the floor, so the gap stays open -->
+          <path stroke-dasharray="9 8" d="M186 322 C246 326 280 286 272 216 C286 142 266 58 204 28 C150 2 72 8 36 50 C2 92 0 180 12 244 C22 298 62 326 116 322"/>
+          <path d="M116 322 l9 14 M186 322 l-8 15" stroke="#A8247F" stroke-width="3"/>
+        </svg>
+        <div class="job" style="left:86px; top:34px; transform:rotate(-5deg)">Stripe checkout for the Pro plan</div>
+        <div class="note" style="left:24px; top:90px; transform:rotate(-9deg)">wait, what was<br>I doing?</div>
+        <div class="job" style="left:140px; top:92px; transform:rotate(6deg)">Fix the flaky login test on CI</div>
+        <div class="job" style="left:24px; top:146px; transform:rotate(4deg)">Rewrite the onboarding emails</div>
+        <div class="job" style="left:148px; top:156px; transform:rotate(-6deg)">Logo files from the designer</div>
+        <div class="job" style="left:32px; top:208px; transform:rotate(-3deg)">Add search to the docs site</div>
+        <div class="note" style="left:160px; top:216px; transform:rotate(5deg)">ooh, new idea</div>
+        <div class="note" style="left:44px; top:264px; transform:rotate(-6deg)">which session<br>was that?</div>
+        <div class="job" style="left:146px; top:254px; transform:rotate(4deg)">Dark mode for the dashboard</div>
+        <div class="job slip" style="left:112px; top:336px; transform:rotate(13deg)">Rate limits on the public API</div>
+        <div class="gone">slipped through ↘</div>
+      </div>
+    </div>
+
+    <div class="mid">
+      <img src="kip/index-cards.png" alt="">
+      <div class="arrow">→</div>
+    </div>
+
+    <div class="board">
+      <span class="tab">The board</span>
+      <div class="win"><div class="bar">localhost:1317</div><div class="body">
+        <div class="one"><span class="lab">ONE THING</span><span class="goal">Get the first 100 paying Pro customers</span></div>
+        <div class="cols">
+          <div class="col"><b>Ideas</b>
+            <div class="card">Rate limits on the public API<small>caught</small></div>
+            <div class="card">Dark mode for the dashboard</div>
+          </div>
+          <div class="col"><b>Next</b>
+            <div class="card">Rewrite the onboarding emails</div>
+            <div class="card">Add search to the docs site</div>
+          </div>
+          <div class="col"><b>Doing</b>
+            <div class="card next">Stripe checkout for the Pro plan</div>
+            <div class="card">Fix the flaky login test on CI</div>
+          </div>
+          <div class="col"><b>Waiting</b>
+            <div class="card">Logo files from the designer<small>on the designer</small></div>
+          </div>
+          <div class="col"><b>Done</b>
+            <div class="card done">✓ Fix the broken signup redirect</div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <div class="foot">
+    <span class="key paper">No cards to type</span><span class="key pink">One ★ to do next</span>
+    <span class="say">The same work, where I can see it.</span>
+  </div>
+</body>
+</html>

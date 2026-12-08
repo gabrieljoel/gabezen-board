@@ -9,6 +9,10 @@ Every change worth knowing about, newest first. The format follows [Keep a Chang
 - `/tour`, a hands-on first walkthrough of the board in Claude Code, one step at a time on your own sessions.
 - A prompt in the README to paste into Claude Code: it installs Hugo and Zenboard, starts the board and points to `/tour`.
 
+### Changed
+
+- The README is laid out for a reader with ADHD: a 30-second version and a map at the top, short blocks with bold lead words, a line under each heading that says where you are, and the Tools pictures folded away. Two new pictures: my head next to the board, and the three steps to start.
+
 ## [0.1.2] - 2026-12-08
 
 ### Changed
